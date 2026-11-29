@@ -12,9 +12,9 @@ document.getElementById('projectList').innerHTML = PROJECTS.map((p) => `
   </a>`).join('');
 
 document.getElementById('skillList').innerHTML = PROFILE.skills.map(([g, items]) => `
-  <div class="skill-tile">
+  <div class="skill-row">
     <dt>${skillIcon(g)}${g}</dt>
-    <dd>${chipList(items)}</dd>
+    <dd>${items.map((t) => `<span>${t}</span>`).join('')}</dd>
   </div>`).join('');
 
 document.getElementById('historyList').innerHTML = PROFILE.history.map(([title, items]) => `

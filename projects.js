@@ -25,12 +25,21 @@ const PROJECTS = [
       { src: '03.png', caption: '결과 화면', desc: '라운드별 O/X와 점수, **다음 난이도 반영**' },
     ],
     arch: {
-      rows: [
-        ['메뉴', [['MainMenuController', 'UI Toolkit 메뉴 · 게임 선택 · 설정 · 크레딧'], ['SafeAreaApplier', '노치 · 세이프 에어리어 대응']], '게임 선택 → 게임 씬 로드'],
-        ['미니게임', [['DifficultyGameController', '추상 클래스 · 공통 난이도 조절'], ['물건 분류 · 큐브 깎기', 'ItemSort · CubeCarve · Cube3DView', true], ['순서 기억 · 모양 맞추기', 'Matrix · RotateGrid', true], ['그 외 6종', '팀원 담당']], '라운드 결과 전달'],
-        ['공통 UI', [['커스텀 VisualElement', 'CircularProgress · ShapeGridView'], ['TrialResultsView', '라운드별 결과 화면'], ['ResultMessage', '하트 대신 문장 피드백', true]], '점수 저장 · 효과음 재생'],
-        ['데이터 · 사운드', [['SaveManager', 'JSON 저장 · 불러오기'], ['SoundManager', '배경음 · 정답 · 오답 · 클릭 효과음']]],
+      nodes: {
+        menu: [90, 200, 'home', '메인 메뉴', 'MainMenuController'],
+        base: [320, 200, 'layers', '공통 부모', 'DifficultyGameController'],
+        a: [600, 60, 'game', '물건 분류 · 큐브 깎기', 'ItemSort · CubeCarve', true],
+        b: [600, 200, 'game', '순서 기억 · 모양 맞추기', 'Matrix · RotateGrid', true],
+        c: [600, 340, 'game', '그 외 6종', '팀원 담당'],
+        result: [890, 200, 'check', '결과 문장 피드백', 'ResultMessage', true],
+      },
+      edges: [
+        ['menu', 'base', '게임 선택'],
+        ['base', 'a', '상속', { dash: true }], ['base', 'b', '상속', { dash: true }], ['base', 'c', '상속', { dash: true }],
+        ['a', 'result'], ['b', 'result', '라운드 결과'], ['c', 'result'],
+        ['result', 'menu', '메뉴로 돌아가기', { arc: 440 }],
       ],
+      extra: '**SaveManager** JSON 저장 · **SoundManager** 효과음 · **SafeAreaApplier** 노치 대응',
       points: [
         ['추상 클래스로 10종 통일', 'DifficultyGameController 상속 — 새 게임은 **규칙만 구현**'],
         ['게임마다 씬 분리', '**메뉴 → 게임 씬 → 결과 → 메뉴**'],
@@ -91,12 +100,20 @@ const PROJECTS = [
       ]],
     ],
     arch: {
-      rows: [
-        ['입력', [['Click', '클릭 · 자동 클릭, 데미지 · 보상 계산'], ['Health', '체력 · 부서짐 단계 · 피격 연출'], ['SpriteColliderSync', '볼록 껍질 콜라이더 재계산']], '타격하면 파편 생성'],
-        ['보상', [['DebrisPool', 'Stack 풀 · 50조각 초과분 병합'], ['AutoSweeper', '바닥 파편 자동 수집'], ['CurrencyManager', '조각 · 결정 · 별조각 재화']], '재화로 업그레이드 구매'],
-        ['진행', [['UpgradeManager', '업그레이드 트리 · 환생 배율'], ['ObjectManager · WeaponManager', '오브젝트 도감 · 무기 장착'], ['ZoneManager', '구역 해금 · 보스']], '변경 이벤트 발행 → 구독'],
-        ['저장 · UI', [['SaveManager', '이벤트 구독 → 디바운스 JSON 저장'], ['UI', '업그레이드 트리 · 사이드 패널 · 튜토리얼']]],
+      nodes: {
+        click: [100, 95, 'click', '타격 · 보상 계산', 'Click · Health', true],
+        debris: [370, 95, 'layers', '파편 풀', 'DebrisPool', true],
+        money: [640, 95, 'coin', '재화', 'CurrencyManager', true],
+        up: [370, 330, 'up', '업그레이드', 'UpgradeManager', true],
+        ui: [900, 95, 'screen', '화면 갱신', 'UI', true],
+        save: [900, 330, 'data', '저장', 'SaveManager', true],
+      },
+      edges: [
+        ['click', 'debris', '파편 생성'], ['debris', 'money', '조각 회수'],
+        ['money', 'up', '재화로 구매'], ['up', 'click', '보상 배율 적용'],
+        ['money', 'ui', '변경 이벤트', { dash: true }], ['money', 'save', '변경 이벤트', { dash: true }], ['up', 'save', '변경 이벤트', { dash: true }],
       ],
+      extra: '**AutoSweeper** 바닥 파편 자동 수집 · **ObjectManager** 도감 · **WeaponManager** 무기 · **ZoneManager** 구역 해금',
       points: [
         ['싱글턴 매니저 + C# 이벤트', '매니저는 **이벤트만 발행**, UI · 저장은 **구독만**'],
         ['저장은 디바운스로 한 번만', '변경이 몰려도 **1초 뒤 한 번만** JSON 저장'],
@@ -149,12 +166,22 @@ const PROJECTS = [
       { src: '03.png', caption: '서버 판정', desc: '정답 채팅은 **방장에게만** 전송 → 방장이 판정 · 점수 → **결과만 모두에게**' },
     ],
     arch: {
-      rows: [
-        ['클라이언트', [['CatchMindPen · Board', '손 · 마우스 입력 → 그림판 텍스처', true], ['MediaPipe 손 인식', '팀원 담당'], ['CatchMindUI', 'IMGUI 화면', true]], '획 · 채팅 · 선택을 RPC로 요청'],
-        ['서버 역할 (방장)', [['CatchMindGame', '**State Authority** — 단계 · 타이머 · 정답 판정 · 점수', true], ['입력 검증', '단계 · 보낸 사람 · 길이 검사 후에만 반영', true], ['제시어 보호', '제시어는 **출제자에게만** 타깃 RPC', true]], '[Networked] 상태 + 결과 RPC로 배포'],
-        ['공유 상태', [['[Networked] 상태', '단계 · 출제자 · TickTimer · 점수 · 출제 순서', true], ['획 기록', '전원 보관 → 방장 교체 · 늦은 입장 복구', true]], '세션 위에서 동작'],
-        ['세션 · 음성', [['CatchMindLauncher', '로비 · 방 목록 · 비밀번호(해시) · 빠른 입장', true], ['CatchMindVoice', 'Photon Voice · 누르고 말하기', true], ['Photon Cloud', 'Shared 모드 릴레이']]],
+      zones: [[0, 40, 250, 400, '참가자'], [510, 40, 490, 400, '방장 = 서버 역할 (State Authority)', true]],
+      nodes: {
+        drawer: [125, 125, 'pen', '출제자', 'CatchMindPen', true],
+        guess: [125, 325, 'users', '맞히는 사람', 'CatchMindUI', true],
+        check: [610, 125, 'shield', '입력 검증', '단계 · 보낸 사람 · 길이', true],
+        game: [880, 125, 'server', '진행 · 정답 판정', 'CatchMindGame', true],
+        state: [880, 325, 'data', '[Networked] 상태', '단계 · 타이머 · 점수', true],
+      },
+      edges: [
+        ['drawer', 'check', '제시어 선택 · 채팅 RPC'], ['guess', 'check', '정답 · 채팅 RPC'],
+        ['check', 'game', '통과한 것만'], ['game', 'state', '결과 반영'],
+        ['state', 'guess', '전원에게 자동 동기화', { dash: true }],
+        ['game', 'drawer', '제시어는 출제자에게만', { arc: 12 }],
+        ['drawer', 'guess', '획은 전원에게 바로'],
       ],
+      extra: '모든 통신은 **Photon Cloud** (Shared 모드) 경유 · **CatchMindLauncher** 로비 · 방 비밀번호(해시) · **CatchMindVoice** 음성 · 손 인식(MediaPipe)은 팀원 담당',
       points: [
         ['방장 = 서버 (State Authority)', '진행 · 판정은 **방장 한 곳에서만**, 클라이언트는 **요청만**'],
         ['답 유출 · 치트 방지', '제시어는 **출제자에게만** 전송, 답 흘리는 채팅은 **서버에서 차단**'],
@@ -207,11 +234,24 @@ const PROJECTS = [
       { src: '03.png', caption: '도전 모드', desc: '떨어지는 단어가 **바닥에 닿기 전에** 써서 막기' },
     ],
     arch: {
-      rows: [
-        ['화면', [['LoginController', '로그인 · 게스트 입장', true], ['Lobby · ModSelect', '연령 설정 · 모드 선택'], ['정밀 쓰기 · 도전 모드', 'PreciseWritingUI · FallingWritingSession'], ['RankingScreenController', '랭킹 화면', true]], '획 입력'],
-        ['판정', [['StrokeCapture · DrawLine', '획 좌표 수집'], ['TemplateSimilarityEvaluator', '본보기 글자와 모양 비교'], ['StrokeOrderValidator', '획순 검사']], '채점 결과 → 피드백 요청'],
-        ['AI 피드백', [['WritingFeedbackController', '채점 결과로 피드백 요청 · 표시', true], ['OpenAIHandwritingEvaluator', '획 좌표 JSON → AI 피드백, 연령별 말투', true], ['Cloud Functions 프록시', 'OpenAI 키는 서버에만 보관', true]], '점수 저장 · 랭킹 반영'],
-        ['계정 · 데이터', [['AuthManager', 'Firebase 인증 · 자동 로그인', true], ['SaveManager · UserProfile', 'Firestore 저장 · 프로필', true], ['RankingManager', '점수 · 순위']]],
+      zones: [[0, 0, 540, 455, '앱 (Unity)'], [600, 0, 190, 455, 'Firebase', true], [850, 0, 150, 160, '외부 API']],
+      nodes: {
+        pen: [75, 80, 'pen', '획 입력', 'StrokeCapture'],
+        score: [255, 80, 'check', '모양 · 획순 채점', '본보기와 비교'],
+        ai: [455, 80, 'ai', 'AI 피드백 요청', 'OpenAIHandwritingEvaluator', true],
+        login: [255, 225, 'user', '로그인 화면', 'LoginController', true],
+        auth: [455, 225, 'user', '계정 관리', 'AuthManager', true],
+        save: [455, 370, 'trophy', '저장 · 랭킹 화면', 'SaveManager', true],
+        fn: [695, 80, 'key', 'Cloud Functions', 'OpenAI 키 보관', true],
+        fauth: [695, 225, 'shield', 'Firebase Auth', '이메일 · 게스트'],
+        store: [695, 370, 'data', 'Firestore', '기록 · 점수'],
+        openai: [925, 80, 'cloud', 'OpenAI', ''],
+      },
+      edges: [
+        ['pen', 'score', '획 좌표'], ['score', 'ai', '채점 결과'],
+        ['ai', 'fn', '획 좌표 JSON', { off: -9 }], ['fn', 'ai', '피드백', { off: 9 }],
+        ['fn', 'openai', '키 붙여 전달', { off: -9 }], ['openai', 'fn', '응답', { off: 9 }],
+        ['login', 'auth'], ['auth', 'fauth', '로그인', { both: true }], ['save', 'store', '읽기 · 쓰기', { both: true }],
       ],
       points: [
         ['평가기를 추상 클래스로', 'Mock · OpenAI · Template 평가기 **교체 가능**'],
@@ -256,15 +296,11 @@ const PROFILE = {
   email: 'jihwan5580@gmail.com',
   github: 'https://github.com/jihwan0223',
   skills: [
-    ['서버', ['Firebase Auth', 'Firestore', 'Cloud Functions (API 키 프록시)']],
+    ['서버', ['Firebase Auth', 'Firestore', 'Cloud Functions']],
     ['네트워크', ['Photon Fusion', 'Photon Voice']],
     ['언어', ['C#']],
-    ['엔진', ['Unity 2D / 3D', 'UI Toolkit', 'Cinemachine', 'Input System', 'Feel (MMFeedbacks)']],
-    ['데이터', ['JSON 세이브 / 로드', '이벤트 기반 자동 저장', '세이브 폴더 마이그레이션']],
-    ['최적화', ['오브젝트 풀링', '라이트 베이킹']],
-    ['AI', ['MCP (Unity MCP)']],
-    ['플랫폼', ['PC', '모바일', '세이프 에어리어 대응']],
-    ['툴', ['Git', 'GitHub', 'Plastic SCM', 'VS Code']],
+    ['엔진', ['Unity', 'UI Toolkit']],
+    ['툴', ['Git', 'GitHub', 'Plastic SCM']],
   ],
   // 이력: [제목, 항목들]. todo: true 인 항목은 흐리게 보이는 자리표시 — 실제 내용으로 바꾸고 todo를 지우면 됨
   history: [
@@ -302,18 +338,81 @@ function imgSlot(id, file, alt, cls = '') {
 const SKILL_ICONS = {
   엔진: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/>',
   언어: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
-  데이터: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
-  최적화: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   네트워크: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>',
-  AI: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>',
   서버: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
-  플랫폼: '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8M10 19v-4M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/>',
   툴: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
 };
 const skillIcon = (g) => SKILL_ICONS[g] ? `<svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true">${SKILL_ICONS[g]}</svg>` : '';
 
 const tagList = (tags) => `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join('')}</div>`;
-const chipList = (items) => `<div class="chips">${items.map((t) => `<span>${t}</span>`).join('')}</div>`;
+
+// ===== 아키텍처 그림 (SVG, 가로 1000 기준 좌표) =====
+// zones: [x, y, 너비, 높이, 이름, 강조?]   nodes: id: [x, y, 아이콘, 이름, 설명, 직접 구현?]
+// edges: [시작, 끝, 설명, { dash: 점선, both: 양방향, off: 나란한 두 줄일 때 간격, arc: 돌아가는 선의 높이(y) }]
+// 아이콘은 Lucide (ISC 라이선스) 바탕
+const ARCH_ICONS = {
+  home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-8h6v8"/>',
+  layers: '<path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  game: '<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect width="20" height="12" x="2" y="6" rx="4"/>',
+  check: '<rect width="16" height="18" x="4" y="3" rx="2"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
+  click: '<path d="m9 9 5 12 1.8-5.2L21 14zM7.2 2.2 8 5.1M5.1 8l-2.9-.8M14 4.1 12 6M6 12l-1.9 2"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12z"/>',
+  up: '<circle cx="12" cy="12" r="9"/><path d="m8 12 4-4 4 4M12 16V8"/>',
+  screen: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  data: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  pen: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5zM15 5l4 4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4.2a4 4 0 0 1 0 7.6M22 21a7 7 0 0 0-5-6.7"/>',
+  shield: '<path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/><path d="m8.5 11.5 2.5 2.5 4.5-4.5"/>',
+  server: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+  ai: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  trophy: '<path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3M12 15v6M8 21h8"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
+};
+
+function archSvg({ zones = [], nodes, edges }) {
+  const R = 30;
+  const textBottom = (n) => n[1] + R + (n[4] ? 50 : 30); // 아이콘 아래 이름 · 설명까지
+
+  // 동그라미 테두리에서 시작해 테두리에서 끝남. 아래로 나가는 선은 아이콘 밑 글을 피해 시작
+  const line = ([from, to, label, { dash, both, off = 0, arc } = {}]) => {
+    const a = nodes[from], b = nodes[to];
+    let d, lx = (a[0] + b[0]) / 2, ly;
+    if (arc !== undefined) {
+      const below = arc > a[1], k = below ? -14 : 14, dir = Math.sign(b[0] - a[0]) * 14;
+      const ya = below ? textBottom(a) : a[1] - R - 5, yb = below ? textBottom(b) : b[1] - R - 8;
+      d = `M${a[0]} ${ya}V${arc + k}Q${a[0]} ${arc} ${a[0] + dir} ${arc}H${b[0] - dir}Q${b[0]} ${arc} ${b[0]} ${arc + k}V${yb}`;
+      ly = arc + 4;
+    } else if (a[0] === b[0]) {
+      const y1 = textBottom(a), y2 = b[1] - R - 8;
+      d = `M${a[0]} ${y1}V${y2}`;
+      ly = (y1 + y2) / 2 + 4;
+    } else {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+      d = `M${a[0] + ux * (R + 7)} ${a[1] + uy * (R + 7) + off}L${b[0] - ux * (R + 10)} ${b[1] - uy * (R + 10) + off}`;
+      ly = (a[1] + b[1]) / 2 + (off > 0 ? off + 18 : Math.abs(uy) < 0.1 ? off - 8 : 4);
+    }
+    return `<path class="a-line${dash ? ' dash' : ''}" d="${d}" marker-end="url(#a-head)"${both ? ' marker-start="url(#a-head)"' : ''}/>` +
+      (label ? `<text class="a-label" x="${lx}" y="${ly}">${label}</text>` : '');
+  };
+
+  const node = ([x, y, icon, name, desc, mine]) => `
+    <g class="a-node${mine ? ' mine' : ''}">
+      <circle cx="${x}" cy="${y}" r="${R}"/>
+      <svg x="${x - 14}" y="${y - 14}" width="28" height="28" viewBox="0 0 24 24">${ARCH_ICONS[icon]}</svg>
+      <text class="a-name" x="${x}" y="${y + R + 22}">${name}</text>
+      ${desc ? `<text class="a-desc" x="${x}" y="${y + R + 40}">${desc}</text>` : ''}
+    </g>`;
+
+  return `<svg class="arch" viewBox="0 0 1000 460" role="img" aria-label="아키텍처 그림">
+    <defs><marker id="a-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>
+    ${zones.map(([x, y, w, h, name, hot]) => `<g class="a-zone${hot ? ' hot' : ''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/><text x="${x + 16}" y="${y + 26}">${name}</text></g>`).join('')}
+    ${edges.map(line).join('')}
+    ${Object.values(nodes).map(node).join('')}
+  </svg>`;
+}
 
 // ===== PDF식 페이지 (한 장에 블록 최대 3개) =====
 // 구성: 소개 1장 + 프로젝트마다 [표지, 플레이 흐름, 트러블슈팅 1건당 1장]
@@ -335,7 +434,7 @@ function buildDeck() {
         </div>
         <div class="pg-col">
           <h2 class="pg-h">기술 스택</h2>
-          <dl class="pg-skills">${PROFILE.skills.map(([g, items]) => `<div><dt>${skillIcon(g)}${g}</dt><dd>${chipList(items)}</dd></div>`).join('')}</dl>
+          <dl class="pg-skills">${PROFILE.skills.map(([g, items]) => `<div><dt>${skillIcon(g)}${g}</dt><dd>${items.join(' · ')}</dd></div>`).join('')}</dl>
         </div>
         <div class="pg-col">
           ${PROFILE.history.map(([title, items]) => `
@@ -397,17 +496,14 @@ function buildDeck() {
       body: `
         <h2 class="pg-h">아키텍처</h2>
         <div class="pg-arch">
-          <div class="arch">${p.arch.rows.map(([label, boxes, next], r) => `
-            <div class="arch-row">
-              <p class="arch-label"><small>${r + 1}</small>${label}</p>
-              <div class="arch-boxes">${boxes.map(([name, desc, mine]) => `
-                <div class="arch-box${mine ? ' mine' : ''}"><b>${name.replace(/([a-z])([A-Z])/g, '$1<wbr>$2')}</b><span>${em(desc)}</span></div>`).join('')}
-              </div>
-            </div>${r < p.arch.rows.length - 1 ? `
-            <div class="arch-flow"><i></i>${next ? `<span>${next}</span>` : ''}</div>` : ''}`).join('')}
-            ${p.arch.rows.some(([, b]) => b.some((x) => x[2])) ? '<p class="arch-legend"><i></i>직접 구현</p>' : ''}
+          <div class="arch-scroll">${archSvg(p.arch)}</div>
+          <div class="arch-notes">
+            <p class="arch-legend">
+              ${Object.values(p.arch.nodes).every((n) => n[5]) ? '' : '<span><i></i>직접 구현</span>'}
+              ${p.arch.extra ? `<span>${em(p.arch.extra)}</span>` : ''}
+            </p>
+            <ol class="arch-points">${p.arch.points.map(([t, d]) => `<li><b>${t}</b>${em(d)}</li>`).join('')}</ol>
           </div>
-          <ol class="arch-points">${p.arch.points.map(([t, d], i) => `<li><span>${String(i + 1).padStart(2, '0')}</span><div><b>${t}</b>${em(d)}</div></li>`).join('')}</ol>
         </div>`,
     });
 
