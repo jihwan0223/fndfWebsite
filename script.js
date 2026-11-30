@@ -6,6 +6,7 @@ document.getElementById('projectList').innerHTML = PROJECTS.map((p) => `
     <div class="project-body">
       <h3 class="project-name">${p.title}</h3>
       ${p.award ? `<p class="award">★ ${p.award}</p>` : ''}
+      <p class="project-info">${p.info.slice(0, 3).map(([ic, , v]) => `<span>${icon(ic)}${v}</span>`).join('')}</p>
       <p class="project-headline">${em(p.headline)}</p>
       ${tagList(p.tags)}
     </div>

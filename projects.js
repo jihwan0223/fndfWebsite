@@ -11,13 +11,16 @@ const PROJECTS = [
     headline: '**웹캠 손 인식**으로 그림을 그리고 맞히는 **온라인 멀티플레이** 그림 퀴즈 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
     intent: '마우스 대신 손가락으로 허공에 그림을 그리며 친구들과 함께 노는 그림 퀴즈.',
     tags: ['Unity', 'C#', 'Photon Fusion (Shared)', 'Photon Voice', 'RPC · 상태 동기화', 'Plastic SCM'],
-    meta: {
-      구분: '산학 캡스톤 프로젝트',
-      기간: '2026.11 ~ 진행 중',
-      인원: '4명',
-      역할: '서버 · 네트워크 전체 — 방 생성 · 매칭, 방장 권한 게임 진행 · 정답 판정, 상태 동기화, 방장 교체 복구, 음성 채팅 (팀 내 최다 커밋)',
-      플랫폼: 'PC',
-    },
+    // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
+    info: [
+      ['game', '장르', '온라인 파티 · 그림 퀴즈'],
+      ['users', '인원', '팀 (4명)'],
+      ['screen', '플랫폼', 'PC'],
+      ['calendar', '기간', '2026.11 ~ 진행 중'],
+      ['user', '플레이', '2 ~ 10명'],
+      ['flag', '구분', '산학 캡스톤'],
+    ],
+    role: '**서버 · 네트워크 전체** — 방 생성 · 입장, 게임 진행 · 정답 판정, 상태 동기화, 방장 교체 복구, 음성 채팅',
     flow: [
       { src: '01.png', caption: '방 찾기 · 입장', desc: '로비 **방 목록 실시간 갱신** · 비밀번호 방 · **빠른 입장** (사람 많은 방 우선)' },
       { src: '02.svg', caption: '그림 동기화', desc: '출제자 획을 **4바이트 점 묶음**으로 모아 전송 — 늦게 온 사람에겐 **기록 재전송**' },
@@ -25,15 +28,16 @@ const PROJECTS = [
     ],
     work: {
       title: '서버 구현',
+      stats: [['64 / 112', '내 커밋 / 팀 전체'], ['10명', '한 방 최대 인원'], ['4바이트', '그림 점 하나의 크기']],
       items: [
-        ['방 생성 · 입장', 'Photon Cloud 로비에서 **방 목록을 실시간 수신** · 방마다 **고유 이름(GUID)**을 붙여 제목이 같아도 충돌 없음 · 빠른 입장은 **사람 많은 방부터**'],
-        ['방장이 서버 역할', '게임 진행 · 타이머 · 정답 판정 · 점수는 **방장만 변경**, 나머지는 **요청만** 보냄'],
-        ['상태 동기화', '단계 · 출제자 · 타이머 · 점수 · 출제 순서 · 맞힌 사람을 **공유 상태**로 두어 **전원 자동 동기화**'],
-        ['요청 검증', '요청을 받으면 **보낸 사람 · 현재 단계 · 길이** 확인 — 출제자가 아닌 사람의 그리기 · 지우기는 **무시**'],
-        ['필요한 사람에게만 전송', '제시어 후보와 제시어는 **출제자에게만** · 지난 그림은 **늦게 들어온 사람에게만**'],
-        ['음성 채팅', '게임 방에 들어가면 **음성 방에 자동 입장** · **말할 때만 전송** · 누르고 말하기 · 말하는 사람 표시'],
-        ['나간 사람 처리', '출제자가 나가면 **그 판만 종료** · 나간 사람 차례는 **건너뜀** · **2명 미만**이면 게임 종료'],
-        ['연결 끊김 처리', '끊기면 **로비로 돌아와 자동 재접속** · 게임 중에는 **방을 잠그고** 끝나면 다시 엶'],
+        ['door', '방 생성 · 입장', 'Photon Cloud 로비에서 **방 목록을 실시간 수신** · 방마다 **고유 이름(GUID)**을 붙여 제목이 같아도 충돌 없음 · 빠른 입장은 **사람 많은 방부터**'],
+        ['server', '방장이 서버 역할', '게임 진행 · 타이머 · 정답 판정 · 점수는 **방장만 변경**, 나머지는 **요청만** 보냄'],
+        ['sync', '상태 동기화', '단계 · 출제자 · 타이머 · 점수 · 출제 순서 · 맞힌 사람을 **공유 상태**로 두어 **전원 자동 동기화**'],
+        ['shield', '요청 검증', '요청을 받으면 **보낸 사람 · 현재 단계 · 길이** 확인 — 출제자가 아닌 사람의 그리기 · 지우기는 **무시**'],
+        ['send', '필요한 사람에게만 전송', '제시어 후보와 제시어는 **출제자에게만** · 지난 그림은 **늦게 들어온 사람에게만**'],
+        ['mic', '음성 채팅', '게임 방에 들어가면 **음성 방에 자동 입장** · **말할 때만 전송** · 누르고 말하기 · 말하는 사람 표시'],
+        ['exit', '나간 사람 처리', '출제자가 나가면 **그 판만 종료** · 나간 사람 차례는 **건너뜀** · **2명 미만**이면 게임 종료'],
+        ['plug', '연결 끊김 처리', '끊기면 **로비로 돌아와 자동 재접속** · 게임 중에는 **방을 잠그고** 끝나면 다시 엶'],
       ],
     },
     arch: {
@@ -59,11 +63,45 @@ const PROJECTS = [
         ['트래픽 줄이기', '점 1개 = **4바이트**, 일정 간격으로 **묶어 전송** · 기록은 **청크로 나눠** 재전송'],
       ],
     },
-    // 핵심 로직: [제목, 단계들, 덧붙임]
-    logic: [
-      ['게임 진행', ['대기실', '제시어 고르기 **10초**', '그리기 **80초**', '결과 **4초**', '다음 출제자'], '방장이 **단계와 타이머**를 바꾸면 모두의 화면이 따라감 — 모두 한 번씩 출제하면 게임 종료'],
-      ['정답 판정', ['채팅 입력', '**방장에게만** 전송', '제시어와 비교', '**순위 + 남은 시간**으로 점수', '**결과만** 모두에게'], '답을 아는 사람(출제자 · 맞힌 사람)의 채팅에 **답이 들어 있으면 차단**'],
-      ['그림 공유', ['점 하나 **4바이트**로 압축', '**0.05초** 동안 모으기', '묶어서 전송', '보낸 사람이 **출제자인지 검사**', '그리고 **기록 보관**'], '늦게 들어오면 기록을 **400바이트씩** 나눠 받아 **같은 그림** 복원 (한 번에 보낼 수 있는 크기 512바이트)'],
+    pages: [
+      {
+        at: 'arch', title: '핵심 로직 — 게임 진행 · 정답 판정', label: '핵심 로직 1',
+        cells: [
+          { h: '게임 진행 — 방장이 단계를 바꾸면 모두의 화면이 따라감', type: 'flow', w: 1000, ht: 150,
+            nodes: {
+              wait: [75, 60, 130, 58, '대기실\n2 ~ 10명'], choose: [290, 60, 150, 58, '제시어 고르기\n10초'], draw: [510, 60, 150, 58, '그리기\n80초', 'ok'],
+              result: [720, 60, 130, 58, '결과\n4초'], over: [925, 60, 130, 58, '게임 종료\n8초'],
+            },
+            edges: [['wait', 'choose', '시작'], ['choose', 'draw'], ['draw', 'result'], ['result', 'over', '끝'],
+              ['result', 'choose', '다음 출제자', { a: 'b', b: 'b', via: 130 }], ['over', 'wait', '다시 대기실로', { a: 't', b: 't', via: 8 }]],
+          },
+          { h: '정답 판정 — 방장 한 곳에서만 실행', type: 'flow', w: 1000, ht: 240,
+            nodes: {
+              chat: [75, 70, 130, 58, '채팅 입력\n모든 참가자'], host: [250, 70, 130, 58, '방장에게만\n전송', 'ok'],
+              q1: [450, 70, 180, 100, '제시어와\n같은가?', 'ask'], q2: [690, 70, 200, 110, '답을 아는 사람이\n답을 썼나?', 'ask'],
+              pass: [920, 70, 140, 58, '채팅 전달\n모두에게'], score: [450, 206, 230, 58, '점수 계산\n순위 + 남은 시간', 'ok'], block: [690, 206, 140, 58, '차단\n전달 안 함', 'no'],
+            },
+            edges: [['chat', 'host'], ['host', 'q1'], ['q1', 'q2', '아니오'], ['q2', 'pass', '아니오'], ['q1', 'score', '예'], ['q2', 'block', '예']],
+          },
+        ],
+      },
+      {
+        at: 'arch', title: '핵심 로직 — 그림 공유 · 점수', label: '핵심 로직 2', cols: '1fr 1fr 1.25fr',
+        cells: [
+          { h: '그림 공유', span: true, type: 'flow', w: 1000, ht: 170,
+            nodes: {
+              hand: [75, 40, 130, 58, '손끝 위치\n출제자'], pack: [255, 40, 150, 58, '점 하나 4바이트\n가까운 점 버림'], batch: [445, 40, 150, 58, '0.05초 모으기\n묶어서 전송', 'ok'],
+              check: [645, 40, 160, 58, '보낸 사람 검사\n출제자만 허용', 'ok'], board: [880, 40, 190, 58, '모두의 그림판\n그리고 기록 보관'],
+              late: [645, 138, 160, 46, '늦게 들어온 사람', 'no'], restore: [880, 138, 190, 46, '기록 400바이트씩 전송'],
+            },
+            edges: [['hand', 'pack'], ['pack', 'batch'], ['batch', 'check'], ['check', 'board'], ['board', 'restore'], ['restore', 'late']],
+          },
+          { h: '점 하나의 크기', type: 'bars', items: [['float 2개', 8, '8바이트'], ['ushort 2개 (적용)', 4, '4바이트', true]], note: '좌표를 정수로 바꿔 **절반**' },
+          { h: '1초당 전송 횟수', type: 'bars', items: [['매 프레임', 60, '60번'], ['묶음 전송 (적용)', 20, '최대 20번', true]], note: '60프레임 기준 계산값 · **1/3**' },
+          { h: '맞힌 사람 점수', type: 'line', w: 400, ht: 180, x: [80, 0], y: [0, 20], xTicks: [80, 60, 40, 20, 0], yTicks: [0, 10, 20], xName: '남은 시간(초)',
+            series: [{ name: '1등', pts: [[80, 20], [0, 10]], hot: true }, { name: '3등', pts: [[80, 16], [0, 6]] }, { name: '5등', pts: [[80, 12], [0, 2]] }] },
+        ],
+      },
     ],
     troubles: [
       {
@@ -92,12 +130,16 @@ const PROJECTS = [
     tags: ['Unity', 'C#', 'UI Toolkit', '모바일', 'Plastic SCM'],
     github: 'https://github.com/jihwan0223/SeniorParty',
     portrait: true, // 세로 화면 게임 - 이미지 칸을 세로 비율로
-    meta: {
-      기간: '2026.09 ~ 2026.10 (약 1개월)',
-      인원: '3명',
-      역할: '미니게임 4종 개발 (물건 분류 · 큐브 깎기 · 순서 기억 · 모양 맞추기), UI 통일, 사운드',
-      플랫폼: '모바일 (Android)',
-    },
+    // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
+    info: [
+      ['game', '장르', '인지 훈련 · 미니게임'],
+      ['users', '인원', '팀 (3명)'],
+      ['phone', '플랫폼', '모바일 (Android)'],
+      ['calendar', '기간', '2026.09 ~ 2026.10'],
+      ['layers', '구성', '미니게임 10종'],
+      ['user', '대상', '시니어'],
+    ],
+    role: '**미니게임 4종** (물건 분류 · 큐브 깎기 · 순서 기억 · 모양 맞추기), **UI 통일**, 사운드, 빌드',
     flow: [
       { src: '01.png', caption: '게임 선택', desc: '**10종 인지 훈련** 중 원하는 게임 선택' },
       { src: '02.png', caption: '큐브 깎기', desc: '보여준 모양을 **기억해** 같은 모양으로 깎기' },
@@ -105,13 +147,14 @@ const PROJECTS = [
     ],
     work: {
       title: '개발 내용',
+      stats: [['4종', '직접 만든 미니게임'], ['10종', 'UI를 통일한 게임'], ['우수상', '2026 시니어 해커톤']],
       items: [
-        ['물건 분류', '화면에 나온 물건을 **종류에 맞게 분류**하는 게임 — 메인 메뉴에서 게임으로 들어가는 흐름도 함께 개편'],
-        ['큐브 깎기', '3×3×3 큐브 모양을 **외운 뒤 똑같이 깎기** · 맞게 지운 만큼 **부분 점수** · 조각 테두리 **셰이더** 제작'],
-        ['순서 기억', '칸이 켜지는 **순서를 기억해** 같은 순서로 누르는 게임'],
-        ['모양 맞추기', '반전 · 회전으로 목표 모양 만들기 · **최소 조작 횟수를 자동 계산(BFS)**해 점수에 반영'],
-        ['전체 UI 통일', '10종 게임 화면을 **같은 구성**으로 정리 · 틀리면 줄던 하트를 **문장 피드백**으로 교체'],
-        ['사운드 · 빌드', '배경음 · 정답 · 오답 · 클릭음 적용 · **Android 빌드 설정과 최적화** · 앱 아이콘'],
+        ['layers', '물건 분류', '화면에 나온 물건을 **종류에 맞게 분류**하는 게임 — 메인 메뉴에서 게임으로 들어가는 흐름도 함께 개편'],
+        ['cube', '큐브 깎기', '3×3×3 큐브 모양을 **외운 뒤 똑같이 깎기** · 맞게 지운 만큼 **부분 점수** · 조각 테두리 **셰이더** 제작'],
+        ['grid', '순서 기억', '칸이 켜지는 **순서를 기억해** 같은 순서로 누르는 게임'],
+        ['sync', '모양 맞추기', '반전 · 회전으로 목표 모양 만들기 · **최소 조작 횟수를 자동 계산(BFS)**해 점수에 반영'],
+        ['screen', '전체 UI 통일', '10종 게임 화면을 **같은 구성**으로 정리 · 틀리면 줄던 하트를 **문장 피드백**으로 교체'],
+        ['sound', '사운드 · 빌드', '배경음 · 정답 · 오답 · 클릭음 적용 · **Android 빌드 설정과 최적화** · 앱 아이콘'],
       ],
     },
     arch: {
@@ -136,6 +179,16 @@ const PROJECTS = [
         ['UI Toolkit 커스텀 요소', '진행 원형 · 도형 격자를 **VisualElement로 재사용**'],
       ],
     },
+    pages: [
+      {
+        at: 'arch', title: '핵심 로직 — 최소 조작 횟수 (모양 맞추기)', label: '핵심 로직', cols: '1.5fr 1fr',
+        cells: [
+          { h: '모양을 한 단계씩 바꿔 가며 목표를 찾음 (BFS)', type: 'bfs', note: '먼저 만난 길이 **가장 적은 횟수** — 이 예시의 정답은 **2번**' },
+          { h: '맞혔을 때 점수', type: 'line', w: 400, ht: 270, x: [0, 7], y: [0, 100], xTicks: [0, 1, 2, 3, 4, 5, 6, 7], yTicks: [0, 50, 100], xName: '최소 횟수보다 더 쓴 횟수',
+            series: [{ name: '', pts: [[0, 100], [1, 90], [2, 80], [3, 70], [4, 60], [5, 50], [6, 50], [7, 50]], hot: true, dots: true }], note: '한 번 더 쓸 때마다 **10점 감점**, 맞히면 **최저 50점**' },
+        ],
+      },
+    ],
     troubles: [
       {
         title: '큐브 테두리 굵기가 들쭉날쭉한 문제',
@@ -159,9 +212,19 @@ const PROJECTS = [
     id: 'breakthewaxworld',
     title: 'Break The Wax World',
     headline: '왁스로 뒤덮인 오브젝트를 **부수며 성장**하는 **도파민 클리커** 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
+    intent: '깨지는 소리와 연출이 핵심인 왁뿌 숏폼 유행을, 달걀부터 지구까지 직접 부수는 클리커로.',
     tags: ['Unity', 'C#', 'Feel'],
     github: 'https://github.com/jihwan0223/BreakTheWaxWorrld',
-    meta: { 기간: '2026.08 ~ 2026.11 (커밋 184개)', 인원: '1명 (개인 프로젝트)', 역할: '기획 · 프로그래밍 전체', 플랫폼: 'PC' },
+    // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
+    info: [
+      ['game', '장르', '액티브 클리커 (2D 픽셀)'],
+      ['user', '인원', '개인 (1명)'],
+      ['screen', '플랫폼', 'PC · Steam'],
+      ['calendar', '기간', '2026.08 ~ 2026.11'],
+      ['clock', '플레이', '2시간 이상'],
+      ['data', '커밋', '184개'],
+    ],
+    role: '**기획 · 프로그래밍 전체**',
     flow: [
       { src: '01.png', caption: '왁스 부수기', desc: '클릭으로 왁스를 깨고 떨어진 **파편이 재화**' },
       { src: '02.png', caption: '업그레이드 트리', desc: '파편으로 **공격력 · 자동 클릭 · 새 오브젝트** 해금' },
@@ -183,13 +246,14 @@ const PROJECTS = [
     ],
     work: {
       title: '개발 내용',
+      stats: [['5', '맵'], ['25', '오브젝트'], ['10', '무기'], ['9', '언어']],
       items: [
-        ['왁스 균열', '때린 자리에서 **3~5갈래** 금이 뻗고 가지를 침 — 금 이미지 없이 **때릴 때마다 다른 모양**, 체력이 적을수록 길고 굵게'],
-        ['파편 재화', '부수면 파편이 떨어지고 **커서로 줍거나 빗자루로 자동 수집** · 개수가 늘어도 **오브젝트 풀**로 유지'],
-        ['성장 구조', '맵 **5종** · 오브젝트 **25종** · 무기 **10종** · 업그레이드 트리 · **보스 도전**'],
-        ['환생', '진행을 초기화하고 **별조각**으로 영구 강화 · 무기 · 보스 · 업그레이드 **유지 항목을 골라 해금**'],
-        ['안전한 저장', '변경을 모아 **1초 뒤 한 번** · 구매는 **즉시** · 창을 벗어나도 저장 · **불러오기 전 덮어쓰기 차단**'],
-        ['다국어 9종', '번역표(CSV)로 **한국어 · 영어 · 일본어 등 9개 언어** · 한국어 **조사 자동 선택**'],
+        ['hammer', '왁스 균열', '때린 자리에서 **3~5갈래** 금이 뻗고 가지를 침 — 금 이미지 없이 **때릴 때마다 다른 모양**, 체력이 적을수록 길고 굵게'],
+        ['coin', '파편 재화', '부수면 파편이 떨어지고 **커서로 줍거나 빗자루로 자동 수집** · 개수가 늘어도 **오브젝트 풀**로 유지'],
+        ['up', '성장 구조', '**업그레이드 트리** · 무기 교체 · 맵마다 **30초 보스 도전** — 처치하면 다음 맵'],
+        ['star', '환생', '진행을 초기화하고 **별조각**으로 영구 강화 · 무기 · 보스 · 업그레이드 **유지 항목을 골라 해금**'],
+        ['data', '안전한 저장', '변경을 모아 **1초 뒤 한 번** · 구매는 **즉시** · 창을 벗어나도 저장 · **불러오기 전 덮어쓰기 차단**'],
+        ['globe', '다국어 9종', '번역표(CSV)로 **한국어 · 영어 · 일본어 등 9개 언어** · 한국어 **조사 자동 선택**'],
       ],
     },
     arch: {
@@ -213,12 +277,45 @@ const PROJECTS = [
         ['보상 계산은 한 곳에서', '기본 보상 × 배율 + 보너스를 **Click 한 곳**에서 계산'],
       ],
     },
+    pages: [
+      {
+        at: 'flow', title: '게임 구조', cols: '1fr 1.25fr',
+        cells: [
+          { h: '코어 루프', type: 'flow', w: 440, ht: 400,
+            nodes: {
+              a: [220, 45, 150, 62, '1  부수기\n왁스를 클릭', 'ok'], b: [350, 200, 150, 62, '2  파편 줍기\n조각 획득'], c: [220, 355, 150, 62, '3  업그레이드\n무기 · 노드'], d: [90, 200, 150, 62, '4  해금\n더 큰 오브젝트'],
+            },
+            edges: [['a', 'b', '', { a: 'r', b: 't', curve: true }], ['b', 'c', '', { a: 'b', b: 'r', curve: true }], ['c', 'd', '', { a: 'l', b: 'b', curve: true }], ['d', 'a', '', { a: 't', b: 'l', curve: true }]],
+            note: '맵의 마지막 오브젝트가 **보스** — **30초** 안에 부수면 다음 맵, 실패해도 손실 없음',
+          },
+          { h: '재화', type: 'table', rows: [['', '얻는 법', '쓰는 곳'], ['조각', '파편 줍기 · 보스 처치', '해금 · 노드 · 무기'], ['결정', '파괴 시 5% · 보스 처치 3개', '편의 · 자동화 노드'], ['별조각', '환생', '영구 강화 트리']],
+            extra: { h: '체감 난이도 (기획)', type: 'line', w: 560, ht: 190, x: [0.5, 25.5], y: [0, 1], xTicks: [5, 10, 15, 20, 25], xText: ['책상', '도로', '회사', '배', '지구'], yTicks: [], bands: ['맵 1', '맵 2', '맵 3', '맵 4', '맵 5'],
+              series: [{ name: '', pts: [0.08, 0.12, 0.16, 0.2, 0.42, 0.24, 0.28, 0.31, 0.34, 0.55, 0.36, 0.4, 0.43, 0.47, 0.7, 0.48, 0.52, 0.55, 0.59, 0.8, 0.6, 0.65, 0.7, 0.75, 0.96].map((v, i) => [i + 1, v]), hot: true, dots: true }] },
+            note: '보스에서 **급상승**, 새 맵에서 **다시 하락**' },
+        ],
+      },
+      {
+        at: 'arch', title: '핵심 로직 — 파편 처리 · 무기 성장', label: '핵심 로직', cols: '1fr 1fr',
+        cells: [
+          { h: '파편 처리 — 재화 값은 그대로, 오브젝트 수만 제한', span: true, type: 'flow', w: 1000, ht: 175,
+            nodes: {
+              hit: [75, 50, 130, 58, '파괴\n보상 계산'], cap: [255, 50, 160, 58, '최대 50개로 제한\n값을 나눠 담음', 'ok'], q: [475, 50, 180, 92, '바닥에\n자리 있나?', 'ask'],
+              pool: [695, 50, 160, 58, '풀에서 꺼내 배치\n기본 400개까지', 'ok'], pick: [910, 50, 150, 58, '줍기\n풀에 반납'], merge: [475, 150, 220, 44, '기존 파편에 값을 합침', 'no'],
+            },
+            edges: [['hit', 'cap'], ['cap', 'q'], ['q', 'pool', '예'], ['pool', 'pick'], ['q', 'merge', '아니오'], ['merge', 'pick', '', { a: 'r', b: 'b' }]],
+          },
+          { h: '한 번 부술 때 생기는 파편 수', type: 'line', w: 480, ht: 210, x: [0, 200], y: [0, 200], xTicks: [0, 50, 100, 150, 200], yTicks: [0, 50, 100, 150, 200], xName: '보상(조각)',
+            series: [{ name: '제한 없음', pts: [[0, 0], [200, 200]] }, { name: '적용 (최대 50)', pts: [[0, 0], [50, 50], [200, 50]], hot: true }] },
+          { h: '무기 공격력 — 다음 = 이전 × 2 + 4', type: 'bars', vertical: true, log: true, items: [['맨손', 1], ['프라이팬', 6], ['방망이', 16], ['표지판', 36], ['곡괭이', 76], ['다이너\n마이트', 156], ['작살', 316], ['닻', 636], ['미사일', 1276], ['블랙홀', 2556, '2556', true]], note: '막대 높이는 로그 눈금' },
+        ],
+      },
+    ],
     troubles: [
       {
         title: '파편이 수천 개로 늘어 프레임이 떨어지는 문제',
         problem: '부술 때마다 **파편이 쏟아지는 재화**를 구현하려 했지만, 후반에 파편이 수천 개로 늘어 **프레임이 떨어짐**',
         cause: '조각마다 **생성 · 파괴**, 화면 **개수 상한 없음**',
-        solution: '**Stack 오브젝트 풀** + 50개 초과분은 **파편 하나에 합침** + 바닥 개수 상한',
+        solution: '**Stack 오브젝트 풀** + 최대 50개에 **값을 나눠 담기** + 바닥 개수 상한',
         result: '파괴량이 늘어도 **오브젝트 수 일정** · 재화 값 보존',
         img: 'trouble-1.png',
       },
@@ -265,6 +362,9 @@ const historyRow = (h) => `
     <span class="history-date">${h.date}</span>
   </li>`;
 
+// 아이콘 (ARCH_ICONS 이름)
+const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ARCH_ICONS[name]}</svg>`;
+
 // 데이터 글의 **핵심어** → 강조 표시
 const em = (s) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
@@ -294,6 +394,22 @@ const tagList = (tags) => `<div class="tags">${tags.map((t) => `<span>${t}</span
 // edges: [시작, 끝, 설명, { dash: 점선, both: 양방향, off: 나란한 두 줄일 때 간격, arc: 돌아가는 선의 높이(y) }]
 // 아이콘은 Lucide (ISC 라이선스) 바탕
 const ARCH_ICONS = {
+  calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  phone: '<rect width="12" height="20" x="6" y="2" rx="2"/><path d="M11 18h2"/>',
+  flag: '<path d="M5 22V4a1 1 0 0 1 1-1h13l-3 5 3 5H5"/>',
+  mic: '<rect width="6" height="12" x="9" y="2" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',
+  door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>',
+  exit: '<path d="M10 3H5v18h5M21 12H9M17 8l4 4-4 4"/>',
+  send: '<path d="m21 3-7 18-4-8-8-4zM21 3 10 13"/>',
+  plug: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
+  sync: '<path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M3 21v-5h5"/>',
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',
+  grid: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  sound: '<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1-5.4-3-5.4 3 1.1-6.1L3.2 9.4l6.1-.8z"/>',
+  hammer: '<path d="m15 12-8.4 8.4a2 2 0 0 1-3-3L12 9M17.6 15 22 10.6M20 12.5 11 3.6l-3 .6 2.5 2.4v2.8l2 2h2.8l2.5 2.5z"/>',
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-8h6v8"/>',
   layers: '<path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
   game: '<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect width="20" height="12" x="2" y="6" rx="4"/>',
@@ -357,8 +473,81 @@ function archSvg({ zones = [], nodes, edges }) {
   </svg>`;
 }
 
+// ===== 순서도 · 그래프 (SVG) =====
+const vText = (x, y, lines, lh = 19) => lines.map((t, i) => `<text class="${i ? 'v-sub' : 'v-name'}" x="${x}" y="${y + (i - (lines.length - 1) / 2) * lh + 5}">${t}</text>`).join('');
+const V_HEAD = '<defs><marker id="v-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>';
+const vSvg = (w, ht, label, body) => `<svg class="vis" viewBox="0 0 ${w} ${ht}" role="img" aria-label="${label}">${V_HEAD}${body}</svg>`;
+
+// 순서도. nodes: id: [가운데 x, y, 너비, 높이, '제목\n설명', 'ok' 강조 | 'no' 흐림 | 'ask' 마름모]
+// edges: [시작, 끝, 설명, { a, b: 나가고 들어오는 면(l r t b), via: 돌아가는 선의 y, curve: 둥글게 }]
+function flowSvg({ h, w, ht, nodes, edges }) {
+  const side = ([x, y, nw, nh], s) => ({ l: [x - nw / 2 - 4, y], r: [x + nw / 2 + 4, y], t: [x, y - nh / 2 - 4], b: [x, y + nh / 2 + 4] })[s];
+  const line = ([from, to, label, { a, b, via, curve } = {}]) => {
+    const n = nodes[from], m = nodes[to], flat = Math.abs(n[1] - m[1]) < 20;
+    a ??= flat ? (n[0] < m[0] ? 'r' : 'l') : (n[1] < m[1] ? 'b' : 't');
+    b ??= flat ? (n[0] < m[0] ? 'l' : 'r') : (n[1] < m[1] ? 't' : 'b');
+    const [x1, y1] = side(n, a), [x2, y2] = side(m, b);
+    const corner = 'lr'.includes(a) ? [x2, y1] : [x1, y2];
+    const d = via !== undefined ? `M${x1} ${y1}V${via}H${x2}V${y2}`
+      : curve ? `M${x1} ${y1}Q${corner} ${x2} ${y2}`
+      : x1 === x2 || y1 === y2 ? `M${x1} ${y1}L${x2} ${y2}` : `M${x1} ${y1}L${corner}L${x2} ${y2}`;
+    const vertical = x1 === x2 && via === undefined;
+    const lx = (x1 + x2) / 2 + (vertical ? 8 : 0), ly = via !== undefined ? via + 4 : vertical ? (y1 + y2) / 2 + 5 : y1 - 8;
+    return `<path class="v-line" d="${d}" marker-end="url(#v-head)"/>` + (label ? `<text class="v-label${vertical ? ' left' : ''}" x="${lx}" y="${ly}">${label}</text>` : '');
+  };
+  const node = ([x, y, nw, nh, text, kind = '']) => `<g class="v-node ${kind}">${kind === 'ask'
+    ? `<path d="M${x} ${y - nh / 2}L${x + nw / 2} ${y}L${x} ${y + nh / 2}L${x - nw / 2} ${y}Z"/>`
+    : `<rect x="${x - nw / 2}" y="${y - nh / 2}" width="${nw}" height="${nh}" rx="10"/>`}${vText(x, y, text.split('\n'))}</g>`;
+  return vSvg(w, ht, h, edges.map(line).join('') + Object.values(nodes).map(node).join(''));
+}
+
+// 꺾은선. x · y: [처음, 끝], series: [{ name, pts: [[x, y]], hot: 강조, dots: 점 표시 }], bands: 배경 구역 이름
+function lineSvg({ h, w, ht, x, y, xTicks, xText, yTicks, xName, series, bands }) {
+  const L = yTicks.length ? 34 : 8, R = series.some((r) => r.name) ? 92 : 14, T = bands ? 26 : 12, B = xName ? 44 : 26;
+  const px = (v) => L + ((v - x[0]) / (x[1] - x[0])) * (w - L - R), py = (v) => ht - B - ((v - y[0]) / (y[1] - y[0])) * (ht - T - B);
+  const bw = (w - L - R) / (bands || [1]).length;
+  return vSvg(w, ht, h,
+    (bands || []).map((t, i) => `<rect class="v-band" x="${L + bw * i}" y="${T}" width="${bw - 3}" height="${ht - T - B}"/><text class="v-sub" x="${L + bw * (i + 0.5)}" y="16">${t}</text>`).join('') +
+    yTicks.map((v) => `<path class="v-grid" d="M${L} ${py(v)}H${w - R}"/><text class="v-tick end" x="${L - 8}" y="${py(v) + 4}">${v}</text>`).join('') +
+    `<path class="v-axis" d="M${L} ${ht - B}H${w - R}"/>` +
+    xTicks.map((v, i) => `<text class="v-tick" x="${px(v)}" y="${ht - B + 18}">${xText ? xText[i] : v}</text>`).join('') +
+    (xName ? `<text class="v-tick" x="${(L + w - R) / 2}" y="${ht - 6}">${xName}</text>` : '') +
+    series.map((r) => `<g class="v-series${r.hot ? ' hot' : ''}"><path d="M${r.pts.map((p) => `${px(p[0])} ${py(p[1])}`).join('L')}"/>` +
+      (r.dots ? r.pts.map((p) => `<circle cx="${px(p[0])}" cy="${py(p[1])}" r="4"><title>${p[1]}</title></circle>`).join('') : '') +
+      (r.name ? `<text class="v-end" x="${px(r.pts.at(-1)[0]) + 8}" y="${py(r.pts.at(-1)[1]) + 5}">${r.name}</text>` : '') + '</g>').join(''));
+}
+
+// 막대. items: [이름, 값, 표시 글, 강조], vertical: 세로 막대, log: 로그 눈금
+function barsHtml({ items, vertical, log }) {
+  const scale = (v) => (log ? Math.log10(v) + 0.25 : v);
+  const max = Math.max(...items.map((i) => scale(i[1])));
+  return `<ul class="v-bars${vertical ? ' vertical' : ''}">${items.map(([name, v, show, hot]) => `
+    <li class="${hot ? 'hot' : ''}"><span>${name.replace('\n', '<br>')}</span><i style="--v: ${((scale(v) / max) * 100).toFixed(1)}%"></i><b>${show || v}</b></li>`).join('')}</ul>`;
+}
+
+const tableHtml = ({ rows, extra }) => `<table class="v-table">${rows.map((r, i) => `<tr>${r.map((c, j) => (i && j ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table>` +
+  (extra ? `<h3>${extra.h}</h3>${VIS[extra.type](extra)}` : '');
+
+// 모양 맞추기 BFS 그림: 3x3 모양 하나에 조작 4가지를 적용
+function bfsSvg({ h }) {
+  const ops = [['좌우반전', (r, c) => [r, 2 - c]], ['상하반전', (r, c) => [2 - r, c]], ['왼쪽 90도', (r, c) => [2 - c, r]], ['오른쪽 90도', (r, c) => [c, 2 - r]]];
+  const turn = (shape, f) => shape.map(([r, c]) => f(r, c));
+  const start = [[0, 0], [1, 0], [2, 0], [2, 1]];
+  const S = 18, ys = [50, 140, 230, 320];
+  const grid = (cx, cy, shape, hot) => `<g class="v-shape${hot ? ' hot' : ''}">${[0, 1, 2].map((r) => [0, 1, 2].map((c) =>
+    `<rect class="${shape.some((p) => p[0] === r && p[1] === c) ? 'on' : ''}" x="${cx + (c - 1.5) * S}" y="${cy + (r - 1.5) * S}" width="${S}" height="${S}"/>`).join('')).join('')}</g>`;
+  return vSvg(620, 375, h,
+    ['시작 모양', '1번', '2번'].map((t, i) => `<text class="v-sub" x="${[70, 330, 560][i]}" y="372">${t}</text>`).join('') +
+    grid(70, 185, start) +
+    ops.map(([name, f], i) => `<path class="v-line" d="M105 185C190 185 190 ${ys[i]} 294 ${ys[i]}" marker-end="url(#v-head)"/><text class="v-label" x="238" y="${ys[i] - 8}">${name}</text>${grid(330, ys[i], turn(start, f))}`).join('') +
+    '<path class="v-line hot" d="M366 50C460 50 440 185 520 185" marker-end="url(#v-head)"/><text class="v-label" x="460" y="104">상하반전</text>' +
+    grid(560, 185, turn(turn(start, ops[0][1]), ops[1][1]), true) + '<text class="v-name" x="560" y="238">목표 발견</text>');
+}
+
+const VIS = { flow: flowSvg, line: lineSvg, bars: barsHtml, table: tableHtml, bfs: bfsSvg };
+
 // ===== PDF식 페이지 (한 장에 블록 최대 3개) =====
-// 구성: 소개 1장 + 프로젝트마다 [표지, 플레이 흐름, 트러블슈팅 1건당 1장]
+// 구성: 소개 1장 + 프로젝트마다 [표지, 플레이 흐름, 개발 내용, 아키텍처, 핵심 로직, 트러블슈팅]
 function buildDeck() {
   const deck = [{
     project: null,
@@ -387,8 +576,20 @@ function buildDeck() {
   }];
 
   for (const p of PROJECTS) {
-    const meta = Object.entries(p.meta).filter(([, v]) => v)
-      .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    // pages: 그래프 · 순서도 페이지. at = 'flow'(플레이 흐름 뒤) | 'arch'(아키텍처 뒤)
+    const pushPages = (at) => (p.pages || []).filter((g) => g.at === at).forEach((g) => deck.push({
+      project: p,
+      label: `${p.title} · ${g.label || g.title}`,
+      body: `
+        <h2 class="pg-h">${g.title}</h2>
+        <div class="pg-vis" style="--cols: ${g.cols || '1fr'}">${g.cells.map((c) => `
+          <section class="${c.span ? 'span' : ''}">
+            <h3>${c.h}</h3>
+            ${VIS[c.type](c)}
+            ${c.note ? `<p class="dim">${em(c.note)}</p>` : ''}
+          </section>`).join('')}
+        </div>`,
+    }));
 
     deck.push({
       project: p,
@@ -402,7 +603,8 @@ function buildDeck() {
             <p class="pg-headline">${em(p.headline)}</p>
             ${p.intent ? `<p class="pg-intent"><b>기획 의도</b> ${p.intent}</p>` : ''}
             ${tagList(p.tags)}
-            ${meta ? `<dl class="pg-meta">${meta}</dl>` : ''}
+            <dl class="pg-info">${p.info.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+            <p class="pg-role"><b>맡은 일</b> ${em(p.role)}</p>
             ${p.github ? `<p class="pg-link"><a href="${p.github}" target="_blank" rel="noopener">${p.github.replace('https://', '')}</a></p>` : ''}
           </div>
         </div>`,
@@ -432,13 +634,16 @@ function buildDeck() {
         </ol>`).join(''),
     });
 
-    // work: 한 장에 항목 카드, [제목, 설명]
+    pushPages('flow');
+
+    // work: 한 장에 항목 카드, [아이콘, 제목, 설명]. stats: 위쪽 숫자 [숫자, 이름]
     if (p.work) deck.push({
       project: p,
       label: `${p.title} · ${p.work.title}`,
       body: `
         <h2 class="pg-h">${p.work.title}</h2>
-        <ul class="pg-work">${p.work.items.map(([t, d]) => `<li><b>${t}</b><p>${em(d)}</p></li>`).join('')}</ul>`,
+        ${p.work.stats ? `<ul class="pg-stats">${p.work.stats.map(([n, t]) => `<li><b>${n}</b>${t}</li>`).join('')}</ul>` : ''}
+        <ul class="pg-work">${p.work.items.map(([ic, t, d]) => `<li>${icon(ic)}<div><b>${t}</b><p>${em(d)}</p></div></li>`).join('')}</ul>`,
     });
 
     if (p.arch) deck.push({
@@ -458,19 +663,7 @@ function buildDeck() {
         </div>`,
     });
 
-    if (p.logic) deck.push({
-      project: p,
-      label: `${p.title} · 핵심 로직`,
-      body: `
-        <h2 class="pg-h">핵심 로직</h2>
-        <div class="pg-logic">${p.logic.map(([t, steps, note]) => `
-          <section>
-            <h3>${t}</h3>
-            <ol>${steps.map((x) => `<li><span>${em(x)}</span></li>`).join('')}</ol>
-            ${note ? `<p class="dim">${em(note)}</p>` : ''}
-          </section>`).join('')}
-        </div>`,
-    });
+    pushPages('arch');
 
     p.troubles.forEach((t, i) => deck.push({
       project: p,
