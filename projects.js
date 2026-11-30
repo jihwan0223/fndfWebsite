@@ -329,27 +329,37 @@ const PROFILE = {
   // 프로젝트 앞에 오는 페이지 (프로젝트의 pages 와 같은 모양)
   pages: [
     {
-      title: '서버 구조 — 규모에 따라 다르게', label: '서버 구조',
+      title: '서버 아키텍처 — 두 가지 구조', label: '서버 아키텍처', cols: '1fr 1fr',
       cells: [
-        { h: '작은 프로젝트 — 주고받는 양이 적은 게임 (핸드마인드에 적용)', type: 'flow', w: 1000, ht: 140,
-          nodes: {
-            c: [110, 60, 170, 62, '참가자\n요청만 보냄'], relay: [500, 60, 190, 62, 'Photon Cloud\n방 연결 · 중계'], host: [880, 60, 200, 62, '방장\n판정 · 진행', 'ok'],
-          },
-          edges: [['c', 'relay', '요청'], ['relay', 'host', '요청'], ['host', 'c', '결과 상태를 전원에게 동기화', { a: 'b', b: 'b', via: 128 }]],
-          note: '전용 서버 없음 — **비용이 적고 빠르게 개발**, 대신 **방장이 나가면 권한을 넘겨야** 함' },
-        { h: '큰 프로젝트 — 주고받는 양이 많은 게임 (FPS 등)', type: 'flow', w: 1000, ht: 215,
-          nodes: {
-            c: [95, 110, 160, 62, '참가자\n입력만 보냄'], nginx: [345, 40, 180, 62, 'nginx\nHTTP 요청 분산', 'ok'], api: [615, 40, 190, 62, '로그인 · 매칭 서버\n방 배정'], game: [480, 178, 230, 62, '전용 게임 서버 (UDP)\n이동 · 명중 판정', 'ok'], db: [890, 110, 150, 62, 'DB\n계정 · 전적'],
-          },
-          edges: [['c', 'nginx', '', { a: 't', b: 'l' }], ['nginx', 'api'], ['api', 'db', '', { a: 'r', b: 't' }], ['c', 'game', '', { a: 'b', b: 'l' }], ['game', 'db', '결과 저장', { a: 'r', b: 'b' }]],
-          note: '판정을 **서버가 직접** 해서 조작을 막음, 대신 **서버 비용과 운영**이 필요' },
+        { type: 'panel', tag: 'RELAY', name: '릴레이 서버', fit: '저빈도 동기화 — 그림 퀴즈 · 턴제 · 파티', badge: '핸드마인드 적용',
+          arch: { w: 520, ht: 310,
+            nodes: {
+              a: [70, 55, 'user', '참가자', '요청'], b: [70, 225, 'user', '참가자', '요청'], cloud: [260, 130, 'cloud', 'Photon Cloud', '방 연결 · 중계'],
+              c: [450, 55, 'user', '참가자', '요청'], host: [450, 225, 'server', '방장', '진행 · 판정', true],
+            },
+            edges: [['a', 'cloud', '', { both: true }], ['b', 'cloud', '', { both: true }], ['c', 'cloud', '', { both: true }], ['host', 'cloud', '', { both: true }]] },
+          rows: [['shield', '판정 권한', '**방장**이 판정하고 결과를 전원에게 동기화'], ['sync', '동기화', '값이 **바뀔 때만** 전송'], ['key', '보안', '방장을 **신뢰**하는 전제'], ['coin', '비용', '**낮음** — 전용 서버가 필요 없음']] },
+        { type: 'panel', tag: 'DEDICATED', name: '데디케이티드 서버', fit: '고빈도 동기화 — FPS · 액션', hot: true,
+          arch: { w: 520, ht: 310,
+            nodes: {
+              users: [55, 140, 'users', '참가자', '입력만 전송'], nginx: [190, 50, 'globe', 'nginx', '로드 밸런싱'], api: [335, 50, 'game', '매칭 서버', '로그인 · 매칭'],
+              game: [335, 225, 'server', '게임 서버', '시뮬레이션 · 판정', true], db: [465, 140, 'data', 'DB', '계정 · 전적'],
+            },
+            edges: [['users', 'nginx', 'HTTP'], ['nginx', 'api'], ['api', 'db'], ['api', 'game', '방 배정', { dash: true }], ['users', 'game', 'UDP', { both: true }], ['game', 'db']] },
+          rows: [['shield', '판정 권한', '**서버**가 직접 시뮬레이션하고 판정'], ['sync', '동기화', '**매 틱** 전송'], ['key', '보안', '서버가 입력을 **검증**'], ['coin', '비용', '**높음** — 서버를 직접 운영']] },
       ],
     },
     {
-      title: '서버 구조 — 고르는 기준', label: '서버 구조',
+      title: '서버 아키텍처 — 선택 기준', label: '서버 아키텍처',
       cells: [
-        { h: '비교', type: 'table', rows: [['', '작은 프로젝트', '큰 프로젝트'], ['게임', '그림 퀴즈 · 턴제 · 파티', 'FPS · 액션'], ['판정', '방장', '전용 서버'], ['전송', '바뀔 때만', '매 틱'], ['조작 방지', '방장을 믿어야 함', '서버가 검증'], ['비용', '적음', '많음']] },
-        { h: '판정하는 쪽이 1초에 받는 입력 (10명)', type: 'bars', items: [['그림 퀴즈 — 출제자 1명 × 20번', 20, '최대 20번'], ['FPS — 10명 × 60번', 600, '600번', true]], note: 'FPS는 초당 60번 전송을 **가정한 계산값**' },
+        { h: '두 가지 질문으로 구조를 결정', type: 'flow', w: 1000, ht: 250,
+          nodes: {
+            start: [75, 70, 130, 58, '게임 특성'], q1: [290, 70, 210, 116, '매 틱 동기화가\n필요한가?', 'ask'], q2: [580, 70, 220, 116, '조작이 승패에\n치명적인가?', 'ask'],
+            relay: [880, 70, 200, 66, '릴레이 서버\n핸드마인드', 'ok'], ded: [435, 215, 190, 62, '데디케이티드 서버\nFPS · 액션'],
+          },
+          edges: [['start', 'q1'], ['q1', 'q2', '아니오'], ['q2', 'relay', '아니오'], ['q1', 'ded', '예', { a: 'b', b: 'l' }], ['q2', 'ded', '예', { a: 'b', b: 'r' }]],
+        },
+        { h: '판정하는 쪽이 초당 받는 입력 (10명 기준)', type: 'bars', items: [['릴레이 · 그림 퀴즈 — 출제자 1명 × 20회', 20, '최대 20회'], ['데디케이티드 · FPS — 10명 × 60회', 600, '600회', true]], note: 'FPS는 초당 60회 전송을 **가정한 계산값** — 입력량이 **30배** 차이' },
       ],
     },
   ],
@@ -450,7 +460,7 @@ const ARCH_ICONS = {
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
 };
 
-function archSvg({ zones = [], nodes, edges }) {
+function archSvg({ zones = [], nodes, edges, w = 1000, ht = 460 }) {
   const R = 30;
   const textBottom = (n) => n[1] + R + (n[4] ? 50 : 30); // 아이콘 아래 이름 · 설명까지
 
@@ -485,7 +495,7 @@ function archSvg({ zones = [], nodes, edges }) {
       ${desc ? `<text class="a-desc" x="${x}" y="${y + R + 40}">${desc}</text>` : ''}
     </g>`;
 
-  return `<svg class="arch" viewBox="0 0 1000 460" role="img" aria-label="아키텍처 그림">
+  return `<svg class="arch" viewBox="0 0 ${w} ${ht}" role="img" aria-label="아키텍처 그림">
     <defs><marker id="a-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>
     ${zones.map(([x, y, w, h, name, hot]) => `<g class="a-zone${hot ? ' hot' : ''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/><text x="${x + 16}" y="${y + 26}">${name}</text></g>`).join('')}
     ${edges.map(line).join('')}
@@ -512,7 +522,7 @@ function flowSvg({ h, w, ht, nodes, edges }) {
       : curve ? `M${x1} ${y1}Q${corner} ${x2} ${y2}`
       : x1 === x2 || y1 === y2 ? `M${x1} ${y1}L${x2} ${y2}` : `M${x1} ${y1}L${corner}L${x2} ${y2}`;
     const vertical = x1 === x2 && via === undefined;
-    const lx = (x1 + x2) / 2 + (vertical ? 8 : 0), ly = via !== undefined ? via + 4 : vertical ? (y1 + y2) / 2 + 5 : y1 - 8;
+    const lx = (x1 + x2) / 2 + (vertical ? 8 : 0), ly = via !== undefined ? via + 4 : vertical ? (y1 + y2) / 2 + 5 : ('lr'.includes(a) ? y1 : y2) - 8;
     return `<path class="v-line" d="${d}" marker-end="url(#v-head)"/>` + (label ? `<text class="v-label${vertical ? ' left' : ''}" x="${lx}" y="${ly}">${label}</text>` : '');
   };
   const node = ([x, y, nw, nh, text, kind = '']) => `<g class="v-node ${kind}">${kind === 'ask'
@@ -564,7 +574,15 @@ function bfsSvg({ h }) {
     grid(560, 185, turn(turn(start, ops[0][1]), ops[1][1]), true) + '<text class="v-name" x="560" y="238">목표 발견</text>');
 }
 
-const VIS = { flow: flowSvg, line: lineSvg, bars: barsHtml, table: tableHtml, bfs: bfsSvg };
+// 구조 카드: 이름 · 그림 · 특징 줄 [아이콘, 이름, 설명]
+const panelHtml = ({ tag, name, fit, badge, hot, arch, rows }) => `
+  <div class="v-panel${hot ? ' hot' : ''}">
+    <header><span>${tag}</span>${badge ? `<em>${badge}</em>` : ''}<b>${name}</b><p>${fit}</p></header>
+    ${archSvg(arch)}
+    <dl>${rows.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${em(v)}</dd></div>`).join('')}</dl>
+  </div>`;
+
+const VIS = { flow: flowSvg, line: lineSvg, bars: barsHtml, table: tableHtml, bfs: bfsSvg, panel: panelHtml };
 
 // ===== PDF식 페이지 (한 장에 블록 최대 3개) =====
 // 구성: 소개 1장 + 프로젝트마다 [표지, 플레이 흐름, 개발 내용, 아키텍처, 핵심 로직, 트러블슈팅]
@@ -603,7 +621,7 @@ function buildDeck() {
       <h2 class="pg-h">${g.title}</h2>
       <div class="pg-vis" style="--cols: ${g.cols || '1fr'}">${g.cells.map((c) => `
         <section class="${c.span ? 'span' : ''}">
-          <h3>${c.h}</h3>
+          ${c.h ? `<h3>${c.h}</h3>` : ''}
           ${VIS[c.type](c)}
           ${c.note ? `<p class="dim">${em(c.note)}</p>` : ''}
         </section>`).join('')}
