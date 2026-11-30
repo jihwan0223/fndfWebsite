@@ -50,7 +50,7 @@ if (window.gsap && window.ScrollTrigger) {
     document.addEventListener('click', onAnchor);
 
     // 첫 화면: 사진 → 직함 → 인사 → 소개 순서로 올라옴
-    gsap.from(['.profile-photo', '.hero-role', '.hero-title', '.hero-sub', '.intro-contact'],
+    gsap.from(['.hero-role', '.hero-title', '.hero-sub', '.intro-contact'],
       { y: 28, opacity: 0, duration: 0.9, ease, stagger: 0.08 });
 
     // 이력 카드, 기술 스택 카드, 섹션 제목: 화면에 들어올 때
