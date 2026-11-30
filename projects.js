@@ -23,6 +23,19 @@ const PROJECTS = [
       { src: '02.svg', caption: '그림 동기화', desc: '출제자 획을 **4바이트 점 묶음**으로 모아 전송 — 늦게 온 사람에겐 **기록 재전송**' },
       { src: '03.png', caption: '서버 판정', desc: '정답 채팅은 **방장에게만** 전송 → 방장이 판정 · 점수 → **결과만 모두에게**' },
     ],
+    work: {
+      title: '서버 구현',
+      items: [
+        ['방 생성 · 입장', 'Photon Cloud 로비에서 **방 목록을 실시간 수신** · 방마다 **고유 이름(GUID)**을 붙여 제목이 같아도 충돌 없음 · 빠른 입장은 **사람 많은 방부터**'],
+        ['방장이 서버 역할', '게임 진행 · 타이머 · 정답 판정 · 점수는 **방장만 변경**, 나머지는 **요청만** 보냄'],
+        ['상태 동기화', '단계 · 출제자 · 타이머 · 점수 · 출제 순서 · 맞힌 사람을 **공유 상태**로 두어 **전원 자동 동기화**'],
+        ['요청 검증', '요청을 받으면 **보낸 사람 · 현재 단계 · 길이** 확인 — 출제자가 아닌 사람의 그리기 · 지우기는 **무시**'],
+        ['필요한 사람에게만 전송', '제시어 후보와 제시어는 **출제자에게만** · 지난 그림은 **늦게 들어온 사람에게만**'],
+        ['음성 채팅', '게임 방에 들어가면 **음성 방에 자동 입장** · **말할 때만 전송** · 누르고 말하기 · 말하는 사람 표시'],
+        ['나간 사람 처리', '출제자가 나가면 **그 판만 종료** · 나간 사람 차례는 **건너뜀** · **2명 미만**이면 게임 종료'],
+        ['연결 끊김 처리', '끊기면 **로비로 돌아와 자동 재접속** · 게임 중에는 **방을 잠그고** 끝나면 다시 엶'],
+      ],
+    },
     arch: {
       zones: [[0, 40, 250, 400, '참가자'], [510, 40, 490, 400, '방장 = 서버 역할 (State Authority)', true]],
       nodes: {
@@ -46,67 +59,11 @@ const PROJECTS = [
         ['트래픽 줄이기', '점 1개 = **4바이트**, 일정 간격으로 **묶어 전송** · 기록은 **청크로 나눠** 재전송'],
       ],
     },
-    // 핵심 구현: 실제 코드에서 필요한 부분만 옮김 (... = 생략)
-    features: [
-      {
-        title: '정답은 방장만 판정',
-        goal: '제시어를 **방장 · 출제자 말고는 모르게** 하면서 정답 · 점수 처리',
-        how: '채팅을 **방장에게만** RPC로 전송 → 방장이 판정, **순위 + 남은 시간**으로 점수 계산. 답을 아는 사람의 채팅은 **답이 들어 있으면 차단**',
-        result: '클라이언트는 **요청만**, 점수는 **방장만** 변경',
-        code: `// 모두 → 방장에게만
-[Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-void RPC_Chat(string text, RpcInfo info = default)
-{
-    PlayerRef from = info.IsInvokeLocal
-        ? Runner.LocalPlayer : info.Source;
-    ...
-    // 정답: 먼저, 빨리 맞힐수록 높은 점수
-    if (from != Drawer && !Solved.Contains(from)
-        && Normalize(text) == Normalize(_word))
-    {
-        AddScore(from,
-            Mathf.Max(_minGuessScore, _guessScore - Solved.Count * _rankStep)
-            + Mathf.RoundToInt(_timeBonus * timeLeft));
-        AddScore(Drawer, _drawerScore);
-        Solved.Add(from);
-        RPC_Say(from, "정답!", true);
-        return;
-    }
-    // 출제자 · 맞힌 사람이 답 흘리기 차단
-    if ((from == Drawer || Solved.Contains(from))
-        && Normalize(text).Contains(Normalize(_word))) return;
-
-    RPC_Say(from, text, false);
-}`,
-      },
-      {
-        title: '그림을 묶어서 전송',
-        goal: '그리는 동안 **RPC를 매 프레임 보내지 않고** 그림 공유',
-        how: '점을 **4바이트**(x · y 각 ushort)로 줄이고 가까운 점은 버림 → **일정 간격**으로 묶어 전송. 늦게 들어온 사람에겐 기록을 **400바이트씩** 나눠 전송',
-        result: 'RPC 제한 **512바이트** 안에서 전송 · 중간에 들어와도 **같은 그림**',
-        code: `// 출제자: 점을 모아 뒀다가 _sendInterval마다 전송
-if (_lastSent == null
-    || Vector2.Distance(_lastSent.Value, uv) >= _minPointGap)
-{
-    CatchMindBoard.WritePoint(_outgoing, uv);   // 4바이트
-    _lastSent = uv;
-}
-...
-if (_outgoing.Count > 0 && (Time.unscaledTime >= _nextSendTime
-    || _outgoing.Count >= ChunkBytes))
-{
-    RPC_Stroke(_outgoing.ToArray());
-    _outgoing.Clear();
-    _nextSendTime = Time.unscaledTime + _sendInterval;
-}
-
-// 방장: 늦게 들어온 사람에게 기록을 나눠 전송
-for (int i = 0; i < _history.Count; i += ChunkBytes)   // 400
-{
-    RPC_History(info.Source, _history.GetRange(i,
-        Mathf.Min(ChunkBytes, _history.Count - i)).ToArray());
-}`,
-      },
+    // 핵심 로직: [제목, 단계들, 덧붙임]
+    logic: [
+      ['게임 진행', ['대기실', '제시어 고르기 **10초**', '그리기 **80초**', '결과 **4초**', '다음 출제자'], '방장이 **단계와 타이머**를 바꾸면 모두의 화면이 따라감 — 모두 한 번씩 출제하면 게임 종료'],
+      ['정답 판정', ['채팅 입력', '**방장에게만** 전송', '제시어와 비교', '**순위 + 남은 시간**으로 점수', '**결과만** 모두에게'], '답을 아는 사람(출제자 · 맞힌 사람)의 채팅에 **답이 들어 있으면 차단**'],
+      ['그림 공유', ['점 하나 **4바이트**로 압축', '**0.05초** 동안 모으기', '묶어서 전송', '보낸 사람이 **출제자인지 검사**', '그리고 **기록 보관**'], '늦게 들어오면 기록을 **400바이트씩** 나눠 받아 **같은 그림** 복원 (한 번에 보낼 수 있는 크기 512바이트)'],
     ],
     troubles: [
       {
@@ -146,6 +103,17 @@ for (int i = 0; i < _history.Count; i += ChunkBytes)   // 400
       { src: '02.png', caption: '큐브 깎기', desc: '보여준 모양을 **기억해** 같은 모양으로 깎기' },
       { src: '03.png', caption: '결과 화면', desc: '라운드별 O/X와 점수, **다음 난이도 반영**' },
     ],
+    work: {
+      title: '개발 내용',
+      items: [
+        ['물건 분류', '화면에 나온 물건을 **종류에 맞게 분류**하는 게임 — 메인 메뉴에서 게임으로 들어가는 흐름도 함께 개편'],
+        ['큐브 깎기', '3×3×3 큐브 모양을 **외운 뒤 똑같이 깎기** · 맞게 지운 만큼 **부분 점수** · 조각 테두리 **셰이더** 제작'],
+        ['순서 기억', '칸이 켜지는 **순서를 기억해** 같은 순서로 누르는 게임'],
+        ['모양 맞추기', '반전 · 회전으로 목표 모양 만들기 · **최소 조작 횟수를 자동 계산(BFS)**해 점수에 반영'],
+        ['전체 UI 통일', '10종 게임 화면을 **같은 구성**으로 정리 · 틀리면 줄던 하트를 **문장 피드백**으로 교체'],
+        ['사운드 · 빌드', '배경음 · 정답 · 오답 · 클릭음 적용 · **Android 빌드 설정과 최적화** · 앱 아이콘'],
+      ],
+    },
     arch: {
       nodes: {
         menu: [90, 200, 'home', '메인 메뉴', 'MainMenuController'],
@@ -168,38 +136,6 @@ for (int i = 0; i < _history.Count; i += ChunkBytes)   // 400
         ['UI Toolkit 커스텀 요소', '진행 원형 · 도형 격자를 **VisualElement로 재사용**'],
       ],
     },
-    // 핵심 구현: 실제 코드에서 필요한 부분만 옮김 (... = 생략)
-    features: [
-      {
-        title: '최소 조작 횟수를 BFS로 계산 — 모양 맞추기',
-        goal: '문제마다 **몇 번 만에 풀 수 있는지** 구해 점수에 사용',
-        how: '격자 모양을 **비트마스크(int)** 하나로 저장하고, 반전 · 회전 4가지 조작을 **너비 우선 탐색**',
-        result: '무작위 문제도 **최소 횟수 자동 계산** → 더 쓴 횟수마다 10점 감점, 안내 문구에도 표시',
-        code: `// 시작 모양 → 목표 모양까지 최소 조작 횟수
-static int MinMoves(int from, int to, int size)
-{
-    var distance = new Dictionary<int, int> { [from] = 0 };
-    var queue = new Queue<int>();
-    queue.Enqueue(from);
-    while (queue.Count > 0)
-    {
-        int shape = queue.Dequeue();
-        if (shape == to) return distance[shape];
-
-        // 좌우반전 · 상하반전 · 왼쪽 90도 · 오른쪽 90도
-        for (int op = 0; op < OpCount; op++)
-        {
-            int next = Transform(shape, op, size);
-            if (distance.ContainsKey(next)) continue;
-
-            distance[next] = distance[shape] + 1;
-            queue.Enqueue(next);
-        }
-    }
-    return -1;
-}`,
-      },
-    ],
     troubles: [
       {
         title: '큐브 테두리 굵기가 들쭉날쭉한 문제',
@@ -245,6 +181,17 @@ static int MinMoves(int from, int to, int size)
         { src: 'rebirth-2.png', caption: '별조각으로 찍는 영구 강화 트리' },
       ]],
     ],
+    work: {
+      title: '개발 내용',
+      items: [
+        ['왁스 균열', '때린 자리에서 **3~5갈래** 금이 뻗고 가지를 침 — 금 이미지 없이 **때릴 때마다 다른 모양**, 체력이 적을수록 길고 굵게'],
+        ['파편 재화', '부수면 파편이 떨어지고 **커서로 줍거나 빗자루로 자동 수집** · 개수가 늘어도 **오브젝트 풀**로 유지'],
+        ['성장 구조', '맵 **5종** · 오브젝트 **25종** · 무기 **10종** · 업그레이드 트리 · **보스 도전**'],
+        ['환생', '진행을 초기화하고 **별조각**으로 영구 강화 · 무기 · 보스 · 업그레이드 **유지 항목을 골라 해금**'],
+        ['안전한 저장', '변경을 모아 **1초 뒤 한 번** · 구매는 **즉시** · 창을 벗어나도 저장 · **불러오기 전 덮어쓰기 차단**'],
+        ['다국어 9종', '번역표(CSV)로 **한국어 · 영어 · 일본어 등 9개 언어** · 한국어 **조사 자동 선택**'],
+      ],
+    },
     arch: {
       nodes: {
         click: [100, 95, 'click', '타격 · 보상 계산', 'Click · Health', true],
@@ -266,38 +213,6 @@ static int MinMoves(int from, int to, int size)
         ['보상 계산은 한 곳에서', '기본 보상 × 배율 + 보너스를 **Click 한 곳**에서 계산'],
       ],
     },
-    // 핵심 구현: 실제 코드에서 필요한 부분만 옮김 (... = 생략)
-    features: [
-      {
-        title: '때린 자리부터 갈라지는 왁스',
-        goal: '정해진 금 그림 대신 **때린 위치 · 세기에 따라** 다르게 갈라지게',
-        how: '타격 지점에서 **3~5갈래** 금을 한 칸씩 전진시키며 각도를 흔들고, **8% 확률로 가지** 생성. 남은 체력이 적을수록 **길고 굵게**',
-        result: '금 이미지 없이 **때릴 때마다 다른 균열** · 어떤 오브젝트에도 그대로 적용',
-        code: `// Hit: 때린 자리에서 3~5갈래
-int rays = Random.Range(3, 6);
-for (int r = 0; r < rays; r++)
-{
-    float angle = baseAngle + r * Mathf.PI * 2f / rays
-        + Random.Range(-0.4f, 0.4f);
-    CrackRay(x, y, angle, length, open, 1);
-}
-
-// CrackRay: 한 칸씩 나아가며 금을 그림
-for (int step = 1; step <= length; step++)
-{
-    angle += Random.Range(-0.35f, 0.35f);
-    x += Mathf.Cos(angle);
-    y += Mathf.Sin(angle);
-    ...
-    _crack[brush] = (byte)Mathf.Max(_crack[brush], wide ? 2 : 1);
-    ...
-    // 가끔 절반 길이의 가지를 침
-    if (branches > 0 && step > 2 && Random.value < 0.08f)
-        CrackRay(x, y, branchAngle, (length - step) / 2,
-            false, branches - 1);
-}`,
-      },
-    ],
     troubles: [
       {
         title: '파편이 수천 개로 늘어 프레임이 떨어지는 문제',
@@ -335,6 +250,7 @@ const PROFILE = {
       { date: '2026.11 ~ 진행 중', name: '핸드마인드 — 캡스톤 프로젝트', desc: '4인 팀 · 웹캠 손 인식 멀티플레이 그림 퀴즈 · 서버 · 네트워크 담당' },
     ]],
     ['활동 · 수상', [
+      { date: '2025', name: '루키 챌린저스 3기 — 출전', desc: '' },
       { date: '2026.07', name: '교내 해커톤 — 참여', desc: '1학년 · 6인 팀 · 출품작 Writing Grandfather · Firebase 로그인 · 저장 담당' },
       { date: '2026.10', name: '시니어 인지기능 향상 해커톤 — 우수상', desc: '(주)에이아이씨유 주최 · 출품작 Senior Party' },
       { date: '2027', name: '지방기능경기대회 — 출전 예정', desc: '' },
@@ -351,9 +267,6 @@ const historyRow = (h) => `
 
 // 데이터 글의 **핵심어** → 강조 표시
 const em = (s) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-
-// 코드 → HTML: 꺾쇠를 막고 주석만 색을 다르게
-const codeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\/\/.*$/gm, '<i>$&</i>');
 
 // 이미지가 없으면 넣어야 할 경로를 적은 빈칸으로 바꿔 보여줌
 function imgSlot(id, file, alt, cls = '') {
@@ -468,7 +381,7 @@ function buildDeck() {
         <div class="pg-col">
           ${PROFILE.history.map(([title, items]) => `
             <h2 class="pg-h">${title}</h2>
-            ${items.map((a) => `<div class="pg-award${a.todo ? ' history-todo' : ''}"><p class="accent">${a.date}</p><p class="pg-award-name">${a.name}</p><p class="dim">${a.desc}</p></div>`).join('')}`).join('')}
+            ${items.map((a) => `<div class="pg-award${a.todo ? ' history-todo' : ''}"><p class="accent">${a.date}</p><p class="pg-award-name">${a.name}</p>${a.desc ? `<p class="dim">${a.desc}</p>` : ''}</div>`).join('')}`).join('')}
         </div>
       </div>`,
   }];
@@ -519,6 +432,15 @@ function buildDeck() {
         </ol>`).join(''),
     });
 
+    // work: 한 장에 항목 카드, [제목, 설명]
+    if (p.work) deck.push({
+      project: p,
+      label: `${p.title} · ${p.work.title}`,
+      body: `
+        <h2 class="pg-h">${p.work.title}</h2>
+        <ul class="pg-work">${p.work.items.map(([t, d]) => `<li><b>${t}</b><p>${em(d)}</p></li>`).join('')}</ul>`,
+    });
+
     if (p.arch) deck.push({
       project: p,
       label: `${p.title} · 아키텍처`,
@@ -536,20 +458,19 @@ function buildDeck() {
         </div>`,
     });
 
-    (p.features || []).forEach((f) => deck.push({
+    if (p.logic) deck.push({
       project: p,
-      label: `${p.title} · 핵심 구현`,
+      label: `${p.title} · 핵심 로직`,
       body: `
-        <h2 class="pg-trouble-title">${f.title}</h2>
-        <div class="pg-trouble">
-          <pre class="pg-code"><code>${codeHtml(f.code)}</code></pre>
-          <dl class="pg-steps">
-            <div class="st-problem"><dt>목표</dt><dd>${em(f.goal)}</dd></div>
-            <div class="st-solution"><dt>방법</dt><dd>${em(f.how)}</dd></div>
-            <div class="st-result"><dt>결과</dt><dd>${em(f.result)}</dd></div>
-          </dl>
+        <h2 class="pg-h">핵심 로직</h2>
+        <div class="pg-logic">${p.logic.map(([t, steps, note]) => `
+          <section>
+            <h3>${t}</h3>
+            <ol>${steps.map((x) => `<li><span>${em(x)}</span></li>`).join('')}</ol>
+            ${note ? `<p class="dim">${em(note)}</p>` : ''}
+          </section>`).join('')}
         </div>`,
-    }));
+    });
 
     p.troubles.forEach((t, i) => deck.push({
       project: p,
