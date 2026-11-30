@@ -356,6 +356,12 @@ a { color: inherit; text-decoration: none; }
 .pg-trouble-title { font-size: max(19px, 2.3cqw); font-weight: 700; margin-bottom: 2.2cqw; }
 .pg-trouble { flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 3cqw; align-items: center; }
 .pg-trouble .img-slot { aspect-ratio: 4 / 3; }
+.pg-code {
+  align-self: center; min-width: 0; overflow-x: auto; padding: 1.6cqw 1.8cqw; border: 1px solid var(--line); border-radius: 10px;
+  font: max(11px, 1.02cqw)/1.6 Consolas, 'D2Coding', 'Malgun Gothic', monospace; white-space: pre; tab-size: 4;
+}
+.pg-code code { font: inherit; }
+.pg-code i { font-style: normal; color: var(--accent); }
 .pg-steps { display: flex; flex-direction: column; gap: 0.9cqw; }
 .pg-steps > div {
   display: grid; grid-template-columns: 4.6em 1fr; gap: 1.2cqw; align-items: center;

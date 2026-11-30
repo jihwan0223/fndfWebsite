@@ -46,6 +46,68 @@ const PROJECTS = [
         ['트래픽 줄이기', '점 1개 = **4바이트**, 일정 간격으로 **묶어 전송** · 기록은 **청크로 나눠** 재전송'],
       ],
     },
+    // 핵심 구현: 실제 코드에서 필요한 부분만 옮김 (... = 생략)
+    features: [
+      {
+        title: '정답은 방장만 판정',
+        goal: '제시어를 **방장 · 출제자 말고는 모르게** 하면서 정답 · 점수 처리',
+        how: '채팅을 **방장에게만** RPC로 전송 → 방장이 판정, **순위 + 남은 시간**으로 점수 계산. 답을 아는 사람의 채팅은 **답이 들어 있으면 차단**',
+        result: '클라이언트는 **요청만**, 점수는 **방장만** 변경',
+        code: `// 모두 → 방장에게만
+[Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+void RPC_Chat(string text, RpcInfo info = default)
+{
+    PlayerRef from = info.IsInvokeLocal
+        ? Runner.LocalPlayer : info.Source;
+    ...
+    // 정답: 먼저, 빨리 맞힐수록 높은 점수
+    if (from != Drawer && !Solved.Contains(from)
+        && Normalize(text) == Normalize(_word))
+    {
+        AddScore(from,
+            Mathf.Max(_minGuessScore, _guessScore - Solved.Count * _rankStep)
+            + Mathf.RoundToInt(_timeBonus * timeLeft));
+        AddScore(Drawer, _drawerScore);
+        Solved.Add(from);
+        RPC_Say(from, "정답!", true);
+        return;
+    }
+    // 출제자 · 맞힌 사람이 답 흘리기 차단
+    if ((from == Drawer || Solved.Contains(from))
+        && Normalize(text).Contains(Normalize(_word))) return;
+
+    RPC_Say(from, text, false);
+}`,
+      },
+      {
+        title: '그림을 묶어서 전송',
+        goal: '그리는 동안 **RPC를 매 프레임 보내지 않고** 그림 공유',
+        how: '점을 **4바이트**(x · y 각 ushort)로 줄이고 가까운 점은 버림 → **일정 간격**으로 묶어 전송. 늦게 들어온 사람에겐 기록을 **400바이트씩** 나눠 전송',
+        result: 'RPC 제한 **512바이트** 안에서 전송 · 중간에 들어와도 **같은 그림**',
+        code: `// 출제자: 점을 모아 뒀다가 _sendInterval마다 전송
+if (_lastSent == null
+    || Vector2.Distance(_lastSent.Value, uv) >= _minPointGap)
+{
+    CatchMindBoard.WritePoint(_outgoing, uv);   // 4바이트
+    _lastSent = uv;
+}
+...
+if (_outgoing.Count > 0 && (Time.unscaledTime >= _nextSendTime
+    || _outgoing.Count >= ChunkBytes))
+{
+    RPC_Stroke(_outgoing.ToArray());
+    _outgoing.Clear();
+    _nextSendTime = Time.unscaledTime + _sendInterval;
+}
+
+// 방장: 늦게 들어온 사람에게 기록을 나눠 전송
+for (int i = 0; i < _history.Count; i += ChunkBytes)   // 400
+{
+    RPC_History(info.Source, _history.GetRange(i,
+        Mathf.Min(ChunkBytes, _history.Count - i)).ToArray());
+}`,
+      },
+    ],
     troubles: [
       {
         title: '방장이 나가면 게임이 멈추는 문제',
@@ -106,6 +168,38 @@ const PROJECTS = [
         ['UI Toolkit 커스텀 요소', '진행 원형 · 도형 격자를 **VisualElement로 재사용**'],
       ],
     },
+    // 핵심 구현: 실제 코드에서 필요한 부분만 옮김 (... = 생략)
+    features: [
+      {
+        title: '최소 조작 횟수를 BFS로 계산 — 모양 맞추기',
+        goal: '문제마다 **몇 번 만에 풀 수 있는지** 구해 점수에 사용',
+        how: '격자 모양을 **비트마스크(int)** 하나로 저장하고, 반전 · 회전 4가지 조작을 **너비 우선 탐색**',
+        result: '무작위 문제도 **최소 횟수 자동 계산** → 더 쓴 횟수마다 10점 감점, 안내 문구에도 표시',
+        code: `// 시작 모양 → 목표 모양까지 최소 조작 횟수
+static int MinMoves(int from, int to, int size)
+{
+    var distance = new Dictionary<int, int> { [from] = 0 };
+    var queue = new Queue<int>();
+    queue.Enqueue(from);
+    while (queue.Count > 0)
+    {
+        int shape = queue.Dequeue();
+        if (shape == to) return distance[shape];
+
+        // 좌우반전 · 상하반전 · 왼쪽 90도 · 오른쪽 90도
+        for (int op = 0; op < OpCount; op++)
+        {
+            int next = Transform(shape, op, size);
+            if (distance.ContainsKey(next)) continue;
+
+            distance[next] = distance[shape] + 1;
+            queue.Enqueue(next);
+        }
+    }
+    return -1;
+}`,
+      },
+    ],
     troubles: [
       {
         title: '큐브 테두리 굵기가 들쭉날쭉한 문제',
@@ -172,6 +266,38 @@ const PROJECTS = [
         ['보상 계산은 한 곳에서', '기본 보상 × 배율 + 보너스를 **Click 한 곳**에서 계산'],
       ],
     },
+    // 핵심 구현: 실제 코드에서 필요한 부분만 옮김 (... = 생략)
+    features: [
+      {
+        title: '때린 자리부터 갈라지는 왁스',
+        goal: '정해진 금 그림 대신 **때린 위치 · 세기에 따라** 다르게 갈라지게',
+        how: '타격 지점에서 **3~5갈래** 금을 한 칸씩 전진시키며 각도를 흔들고, **8% 확률로 가지** 생성. 남은 체력이 적을수록 **길고 굵게**',
+        result: '금 이미지 없이 **때릴 때마다 다른 균열** · 어떤 오브젝트에도 그대로 적용',
+        code: `// Hit: 때린 자리에서 3~5갈래
+int rays = Random.Range(3, 6);
+for (int r = 0; r < rays; r++)
+{
+    float angle = baseAngle + r * Mathf.PI * 2f / rays
+        + Random.Range(-0.4f, 0.4f);
+    CrackRay(x, y, angle, length, open, 1);
+}
+
+// CrackRay: 한 칸씩 나아가며 금을 그림
+for (int step = 1; step <= length; step++)
+{
+    angle += Random.Range(-0.35f, 0.35f);
+    x += Mathf.Cos(angle);
+    y += Mathf.Sin(angle);
+    ...
+    _crack[brush] = (byte)Mathf.Max(_crack[brush], wide ? 2 : 1);
+    ...
+    // 가끔 절반 길이의 가지를 침
+    if (branches > 0 && step > 2 && Random.value < 0.08f)
+        CrackRay(x, y, branchAngle, (length - step) / 2,
+            false, branches - 1);
+}`,
+      },
+    ],
     troubles: [
       {
         title: '파편이 수천 개로 늘어 프레임이 떨어지는 문제',
@@ -225,6 +351,9 @@ const historyRow = (h) => `
 
 // 데이터 글의 **핵심어** → 강조 표시
 const em = (s) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+// 코드 → HTML: 꺾쇠를 막고 주석만 색을 다르게
+const codeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\/\/.*$/gm, '<i>$&</i>');
 
 // 이미지가 없으면 넣어야 할 경로를 적은 빈칸으로 바꿔 보여줌
 function imgSlot(id, file, alt, cls = '') {
@@ -406,6 +535,21 @@ function buildDeck() {
           </div>
         </div>`,
     });
+
+    (p.features || []).forEach((f) => deck.push({
+      project: p,
+      label: `${p.title} · 핵심 구현`,
+      body: `
+        <h2 class="pg-trouble-title">${f.title}</h2>
+        <div class="pg-trouble">
+          <pre class="pg-code"><code>${codeHtml(f.code)}</code></pre>
+          <dl class="pg-steps">
+            <div class="st-problem"><dt>목표</dt><dd>${em(f.goal)}</dd></div>
+            <div class="st-solution"><dt>방법</dt><dd>${em(f.how)}</dd></div>
+            <div class="st-result"><dt>결과</dt><dd>${em(f.result)}</dd></div>
+          </dl>
+        </div>`,
+    }));
 
     p.troubles.forEach((t, i) => deck.push({
       project: p,
