@@ -321,7 +321,7 @@ const PROFILE = {
     ['서버', ['Firebase Auth', 'Firestore', 'Cloud Functions']],
     ['네트워크', ['Photon Fusion', 'Photon Voice', 'RPC · 상태 동기화', 'API 연동', 'JSON']],
     ['언어', ['C#']],
-    ['엔진', ['Unity', 'UI Toolkit', 'uGUI', 'URP', 'Input System', 'ScriptableObject', 'Multiplayer Play Mode']],
+    ['엔진', ['Unity 6', 'UI Toolkit', 'uGUI', 'URP', 'Input System', 'ScriptableObject', 'Multiplayer Play Mode']],
     ['AI', ['Unity MCP', 'Claude Code']],
     ['툴', ['Git', 'GitHub', 'Plastic SCM', 'VS Code', 'Notion']],
   ],
