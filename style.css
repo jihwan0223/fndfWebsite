@@ -223,13 +223,23 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ===== 기술 스택 ===== */
-/* 분류마다 한 줄 */
-.skill-row { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.skill-row:first-child { border-top: 1px solid var(--line); }
-.skill-row dt { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; }
-.skill-row dd { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 16px; }
-.skill-icon { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 600px) { .skill-row { grid-template-columns: 110px 1fr; gap: 12px; } }
+/* 분류마다 카드 한 장: 로고 + 이름, 선 아래 세부사항 */
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.skill-card { padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.skill-card h3 { margin-bottom: 12px; font-size: 13px; font-weight: 500; color: var(--fg-dim); }
+.skill-card ul { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.skill-card li { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.skill-card p { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
+.skill-card .icon { font-size: 26px; stroke: #000; }
+.tech-icon { flex: none; width: 26px; height: 26px; }
+.page .skills { flex: 1; align-content: center; grid-auto-rows: 22cqw; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; }
+.page .skill-card { padding: 2cqw; }
+.page .skill-card h3 { font-size: max(12px, 1.4cqw); }
+.page .skill-card li { font-size: max(16px, 2.1cqw); }
+.page .skill-card p { font-size: max(13px, 1.6cqw); }
+.page .skill-card .tech-icon { width: max(24px, 3cqw); height: max(24px, 3cqw); }
+.page .skill-card .icon { font-size: max(24px, 3cqw); }
+.server-pages { display: grid; gap: 24px; }
 
 /* ===== 수상 · 경력 ===== */
 .history { list-style: none; }
@@ -299,16 +309,12 @@ a { color: inherit; text-decoration: none; }
 .page .tags span { font-size: max(11px, 1.05cqw); }
 
 /* 1장: 프로필 */
-.pg-cols { flex: 1; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 3.6cqw; }
+.pg-cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3.6cqw; }
 .pg-kicker { font-size: max(13px, 1.3cqw); color: var(--accent); }
 .pg-name { font-size: max(40px, 6.4cqw); font-weight: 800; line-height: 1; letter-spacing: -0.02em; margin-top: 0.6cqw; }
 .pg-contact { margin-top: 3cqw; display: flex; flex-direction: column; gap: 1.2cqw; }
-.pg-contact dt, .pg-skills dt { font-size: max(11px, 1.05cqw); color: var(--fg-dim); }
+.pg-contact dt { font-size: max(11px, 1.05cqw); color: var(--fg-dim); }
 .pg-contact dd { font-size: max(14px, 1.35cqw); }
-.pg-skills { display: flex; flex-direction: column; gap: 1.8cqw; }
-.pg-skills dt { display: flex; align-items: center; gap: 0.5cqw; margin-bottom: 0.4cqw; color: var(--accent); }
-.pg-skills .skill-icon { width: max(13px, 1.3cqw); height: max(13px, 1.3cqw); }
-.pg-skills dd { font-size: max(14px, 1.35cqw); }
 .pg-award { margin-bottom: 1.1cqw; font-size: max(13px, 1.3cqw); }
 .pg-award + .pg-h { margin-top: 2cqw; }
 .pg-col:last-child .pg-h { margin-bottom: 0.9cqw; }
@@ -405,8 +411,8 @@ a { color: inherit; text-decoration: none; }
 .v-bars.vertical li { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; align-items: center; gap: 0.3cqw; font-size: max(10px, 1cqw); text-align: center; }
 .v-bars.vertical span { height: 2.6em; line-height: 1.3; white-space: nowrap; }
 .v-bars.vertical i { width: 60%; height: calc(var(--v) * 0.7); border-radius: 4px 4px 0 0; }
-.v-table { width: 100%; border-collapse: collapse; font-size: max(13px, 1.2cqw); }
-.v-table th, .v-table td { padding: 0.6cqw 0.8cqw; text-align: left; border-bottom: 1px solid var(--line); }
+.v-table { width: 100%; border-collapse: collapse; font-size: max(13px, 1.45cqw); }
+.v-table th, .v-table td { padding: 0.8cqw 0.8cqw; text-align: left; border-bottom: 1px solid var(--line); }
 .v-table tr:first-child th { color: var(--fg-dim); font-weight: 500; }
 .v-table tr:not(:first-child) th { color: var(--accent); }
 
@@ -481,7 +487,7 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 700px) {
   .page { aspect-ratio: auto; padding: 20px; }
   .pg-cols, .pg-cover, .pg-flow, .pg-trouble, .arch-points { grid-template-columns: 1fr; gap: 20px; }
-  .pg-vis { grid-template-columns: 1fr; }
+  .pg-vis, .page .skills { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .v-bars.vertical { height: 220px; }
   .v-bars i { height: 18px; }
   .arch-scroll { overflow-x: auto; }

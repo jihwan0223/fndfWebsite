@@ -12,11 +12,10 @@ document.getElementById('projectList').innerHTML = PROJECTS.map((p) => `
     </div>
   </a>`).join('');
 
-document.getElementById('skillList').innerHTML = PROFILE.skills.map(([g, items]) => `
-  <div class="skill-row">
-    <dt>${skillIcon(g)}${g}</dt>
-    <dd>${items.map((t) => `<span>${t}</span>`).join('')}</dd>
-  </div>`).join('');
+document.getElementById('skillList').innerHTML = skillCards();
+
+// 서버 구조: PDF와 같은 페이지
+document.getElementById('serverPages').innerHTML = renderDeck((pg) => pg.label === '서버 구조');
 
 document.getElementById('historyList').innerHTML = PROFILE.history.map(([title, items]) => `
   <div class="cv-group">
@@ -54,8 +53,8 @@ if (window.gsap && window.ScrollTrigger) {
     gsap.from(['.hero-role', '.hero-title', '.hero-sub', '.intro-contact'],
       { y: 28, opacity: 0, duration: 0.9, ease, stagger: 0.08 });
 
-    // 이력 카드, 기술 스택 카드, 섹션 제목: 화면에 들어올 때
-    gsap.utils.toArray('.cv-group, .skills-card, .section-title').forEach((el) => {
+    // 이력 · 기술 스택 카드, 섹션 제목: 화면에 들어올 때
+    gsap.utils.toArray('.cv-group, .skill-card, .section-title').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease, scrollTrigger: { trigger: el, start: 'top 88%' } });
     });
 

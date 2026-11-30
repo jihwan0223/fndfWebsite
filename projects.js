@@ -317,13 +317,41 @@ const PROFILE = {
   tagline: '함께여도 혼자인 듯, 끊김 없는 플레이를 만듭니다.',
   email: 'jihwan5580@gmail.com',
   github: 'https://github.com/jihwan0223',
+  // 기술 스택: [분류, [[로고, 이름], ...], 세부사항]. 로고는 TECH_ICONS 이름
   skills: [
-    ['서버', ['Firebase Auth', 'Firestore', 'Cloud Functions']],
-    ['네트워크', ['Photon Fusion', 'Photon Voice', 'RPC · 상태 동기화', 'API 연동', 'JSON']],
-    ['언어', ['C#']],
-    ['엔진', ['Unity 6', 'UI Toolkit', 'uGUI', 'URP', 'Input System', 'ScriptableObject', 'Multiplayer Play Mode']],
-    ['AI', ['Unity MCP', 'Claude Code']],
-    ['툴', ['Git', 'GitHub', 'Plastic SCM', 'VS Code', 'Notion']],
+    ['엔진', [['unity', 'Unity 6']], ['UI Toolkit', 'uGUI', 'URP', 'Input System', 'ScriptableObject', 'Multiplayer Play Mode']],
+    ['네트워크', [['photon', 'Photon']], ['Fusion', 'Voice', 'RPC · 상태 동기화']],
+    ['서버', [['firebase', 'Firebase']], ['Auth', 'Firestore', 'Cloud Functions']],
+    ['언어', [['csharp', 'C#']], ['API 연동', 'JSON']],
+    ['AI', [['claude', 'Claude Code'], ['unity', 'Unity MCP']], []],
+    ['툴', [['git', 'Git'], ['github', 'GitHub'], ['plastic', 'Plastic SCM'], ['vscode', 'VS Code'], ['notion', 'Notion']], []],
+  ],
+  // 프로젝트 앞에 오는 페이지 (프로젝트의 pages 와 같은 모양)
+  pages: [
+    {
+      title: '서버 구조 — 규모에 따라 다르게', label: '서버 구조',
+      cells: [
+        { h: '작은 프로젝트 — 주고받는 양이 적은 게임 (핸드마인드에 적용)', type: 'flow', w: 1000, ht: 140,
+          nodes: {
+            c: [110, 60, 170, 62, '참가자\n요청만 보냄'], relay: [500, 60, 190, 62, 'Photon Cloud\n방 연결 · 중계'], host: [880, 60, 200, 62, '방장\n판정 · 진행', 'ok'],
+          },
+          edges: [['c', 'relay', '요청'], ['relay', 'host', '요청'], ['host', 'c', '결과 상태를 전원에게 동기화', { a: 'b', b: 'b', via: 128 }]],
+          note: '전용 서버 없음 — **비용이 적고 빠르게 개발**, 대신 **방장이 나가면 권한을 넘겨야** 함' },
+        { h: '큰 프로젝트 — 주고받는 양이 많은 게임 (FPS 등)', type: 'flow', w: 1000, ht: 215,
+          nodes: {
+            c: [95, 110, 160, 62, '참가자\n입력만 보냄'], nginx: [345, 40, 180, 62, 'nginx\nHTTP 요청 분산', 'ok'], api: [615, 40, 190, 62, '로그인 · 매칭 서버\n방 배정'], game: [480, 178, 230, 62, '전용 게임 서버 (UDP)\n이동 · 명중 판정', 'ok'], db: [890, 110, 150, 62, 'DB\n계정 · 전적'],
+          },
+          edges: [['c', 'nginx', '', { a: 't', b: 'l' }], ['nginx', 'api'], ['api', 'db', '', { a: 'r', b: 't' }], ['c', 'game', '', { a: 'b', b: 'l' }], ['game', 'db', '결과 저장', { a: 'r', b: 'b' }]],
+          note: '판정을 **서버가 직접** 해서 조작을 막음, 대신 **서버 비용과 운영**이 필요' },
+      ],
+    },
+    {
+      title: '서버 구조 — 고르는 기준', label: '서버 구조',
+      cells: [
+        { h: '비교', type: 'table', rows: [['', '작은 프로젝트', '큰 프로젝트'], ['게임', '그림 퀴즈 · 턴제 · 파티', 'FPS · 액션'], ['판정', '방장', '전용 서버'], ['전송', '바뀔 때만', '매 틱'], ['조작 방지', '방장을 믿어야 함', '서버가 검증'], ['비용', '적음', '많음']] },
+        { h: '판정하는 쪽이 1초에 받는 입력 (10명)', type: 'bars', items: [['그림 퀴즈 — 출제자 1명 × 20번', 20, '최대 20번'], ['FPS — 10명 × 60번', 600, '600번', true]], note: 'FPS는 초당 60번 전송을 **가정한 계산값**' },
+      ],
+    },
   ],
   // 이력: [제목, 항목들]. todo: true 인 항목은 흐리게 보이는 자리표시 — 실제 내용으로 바꾸고 todo를 지우면 됨
   history: [
@@ -363,16 +391,21 @@ function imgSlot(id, file, alt, cls = '') {
     `</div>`;
 }
 
-// 기술 스택 분류 아이콘 (Lucide, ISC 라이선스) — 분류 이름으로 찾음, 없으면 아이콘 없이 표시
-const SKILL_ICONS = {
-  AI: '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/>',
-  엔진: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/>',
-  언어: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
-  네트워크: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>',
-  서버: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
-  툴: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
+// 기술 스택 로고 (simple-icons CDN). C# · VS Code 로고는 13판에서 빠져서 12판 사용, 로고가 없는 것은 ARCH_ICONS 아이콘
+const TECH_ICONS = {
+  ...Object.fromEntries(['unity', 'photon', 'firebase', 'claude', 'git', 'github', 'notion'].map((n) => [n, `13.21.0/icons/${n}`])),
+  csharp: '12.0.0/icons/csharp',
+  vscode: '12.0.0/icons/visualstudiocode',
 };
-const skillIcon = (g) => SKILL_ICONS[g] ? `<svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true">${SKILL_ICONS[g]}</svg>` : '';
+const techIcon = (n) => (TECH_ICONS[n] ? `<img class="tech-icon" src="https://cdn.jsdelivr.net/npm/simple-icons@${TECH_ICONS[n]}.svg" alt="">` : icon('layers'));
+
+// 기술 스택 카드: 분류 → 로고 + 이름 → (선) → 세부사항
+const skillCards = () => PROFILE.skills.map(([g, mains, subs]) => `
+  <div class="skill-card">
+    <h3>${g}</h3>
+    <ul>${mains.map(([ic, t]) => `<li>${techIcon(ic)}${t}</li>`).join('')}</ul>
+    ${subs.length ? `<p>${subs.map((t) => `<span>${t}</span>`).join('')}</p>` : ''}
+  </div>`).join('');
 
 const tagList = (tags) => `<div class="tags">${tags.map((t) => `<span>${t}</span>`).join('')}</div>`;
 
@@ -551,32 +584,36 @@ function buildDeck() {
           </dl>
         </div>
         <div class="pg-col">
-          <h2 class="pg-h">기술 스택</h2>
-          <dl class="pg-skills">${PROFILE.skills.map(([g, items]) => `<div><dt>${skillIcon(g)}${g}</dt><dd>${items.join(' · ')}</dd></div>`).join('')}</dl>
-        </div>
-        <div class="pg-col">
           ${PROFILE.history.map(([title, items]) => `
             <h2 class="pg-h">${title}</h2>
             ${items.map((a) => `<div class="pg-award${a.todo ? ' history-todo' : ''}"><p class="accent">${a.date}</p><p class="pg-award-name">${a.name}</p>${a.desc ? `<p class="dim">${a.desc}</p>` : ''}</div>`).join('')}`).join('')}
         </div>
       </div>`,
+  }, {
+    project: null,
+    label: '기술 스택',
+    body: `<h2 class="pg-h">기술 스택</h2><div class="skills">${skillCards()}</div>`,
   }];
+
+  // 그래프 · 순서도 페이지
+  const pushPage = (g, project) => deck.push({
+    project,
+    label: project ? `${project.title} · ${g.label || g.title}` : g.label,
+    body: `
+      <h2 class="pg-h">${g.title}</h2>
+      <div class="pg-vis" style="--cols: ${g.cols || '1fr'}">${g.cells.map((c) => `
+        <section class="${c.span ? 'span' : ''}">
+          <h3>${c.h}</h3>
+          ${VIS[c.type](c)}
+          ${c.note ? `<p class="dim">${em(c.note)}</p>` : ''}
+        </section>`).join('')}
+      </div>`,
+  });
+  PROFILE.pages.forEach((g) => pushPage(g, null));
 
   for (const p of PROJECTS) {
     // pages: 그래프 · 순서도 페이지. at = 'flow'(플레이 흐름 뒤) | 'arch'(아키텍처 뒤)
-    const pushPages = (at) => (p.pages || []).filter((g) => g.at === at).forEach((g) => deck.push({
-      project: p,
-      label: `${p.title} · ${g.label || g.title}`,
-      body: `
-        <h2 class="pg-h">${g.title}</h2>
-        <div class="pg-vis" style="--cols: ${g.cols || '1fr'}">${g.cells.map((c) => `
-          <section class="${c.span ? 'span' : ''}">
-            <h3>${c.h}</h3>
-            ${VIS[c.type](c)}
-            ${c.note ? `<p class="dim">${em(c.note)}</p>` : ''}
-          </section>`).join('')}
-        </div>`,
-    }));
+    const pushPages = (at) => (p.pages || []).filter((g) => g.at === at).forEach((g) => pushPage(g, p));
 
     deck.push({
       project: p,
