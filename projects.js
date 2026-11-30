@@ -293,7 +293,7 @@ const PROJECTS = [
 const PROFILE = {
   name: '정지환',
   role: '게임 서버 개발자',
-  tagline: '끊기지 않고 공정한 멀티플레이를 만드는 게임 서버 개발자.',
+  tagline: '함께여도 혼자인 듯, 끊김 없는 플레이를 만듭니다.',
   email: 'jihwan5580@gmail.com',
   github: 'https://github.com/jihwan0223',
   skills: [
