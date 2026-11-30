@@ -149,7 +149,7 @@ const PROJECTS = [
   },
   {
     id: 'catchmind',
-    title: 'CatchMind',
+    title: '핸드마인드',
     headline: '**웹캠 손 인식**으로 그림을 그리고 맞히는 **온라인 멀티플레이** 그림 퀴즈 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
     intent: '마우스 대신 손가락으로 허공에 그림을 그리며 친구들과 함께 노는 그림 퀴즈.',
     tags: ['Unity', 'C#', 'Photon Fusion (Shared)', 'Photon Voice', 'RPC · 상태 동기화', 'Plastic SCM'],
@@ -162,14 +162,14 @@ const PROJECTS = [
     },
     flow: [
       { src: '01.png', caption: '방 찾기 · 입장', desc: '로비 **방 목록 실시간 갱신** · 비밀번호 방 · **빠른 입장** (사람 많은 방 우선)' },
-      { src: '02.png', caption: '그림 동기화', desc: '출제자 획을 **4바이트 점 묶음**으로 모아 전송 — 늦게 온 사람에겐 **기록 재전송**' },
+      { src: '02.svg', caption: '그림 동기화', desc: '출제자 획을 **4바이트 점 묶음**으로 모아 전송 — 늦게 온 사람에겐 **기록 재전송**' },
       { src: '03.png', caption: '서버 판정', desc: '정답 채팅은 **방장에게만** 전송 → 방장이 판정 · 점수 → **결과만 모두에게**' },
     ],
     arch: {
       zones: [[0, 40, 250, 400, '참가자'], [510, 40, 490, 400, '방장 = 서버 역할 (State Authority)', true]],
       nodes: {
         drawer: [125, 125, 'pen', '출제자', 'CatchMindPen', true],
-        guess: [125, 325, 'users', '맞히는 사람', 'CatchMindUI', true],
+        guess: [125, 325, 'users', '맞히는 사람', '채팅으로 정답', true],
         check: [610, 125, 'shield', '입력 검증', '단계 · 보낸 사람 · 길이', true],
         game: [880, 125, 'server', '진행 · 정답 판정', 'CatchMindGame', true],
         state: [880, 325, 'data', '[Networked] 상태', '단계 · 타이머 · 점수', true],
@@ -195,7 +195,7 @@ const PROJECTS = [
         cause: '제시어 · 맞힌 순서 · 획 기록을 **옛 방장 메모리에만** 보관',
         solution: '맞힌 순서는 **[Networked] 상태**로 · 획 기록은 **전원 보관** · 새 방장이 출제자에게 **RPC로 제시어 재요청**',
         result: '방장이 바뀌어도 **판이 그대로 이어짐**',
-        img: 'trouble-1.png',
+        img: 'trouble-1.svg',
       },
       {
         title: '사라진 방에 들어가면 빈 방이 새로 생기는 문제',
@@ -203,7 +203,7 @@ const PROJECTS = [
         cause: 'Shared 모드는 입장할 세션이 없으면 **새로 만들어 버림**',
         solution: '입장 직후 **내가 방장이면 = 새로 만든 방** → 바로 종료 후 로비 복귀 · 안내',
         result: '**유령 방 생성 없음**',
-        img: 'trouble-2.png',
+        img: 'trouble-2.svg',
       },
       {
         title: '로비에 방 목록이 안 보이는 문제',
@@ -211,7 +211,7 @@ const PROJECTS = [
         cause: '러너 생성 후 붙인 컴포넌트는 **콜백 자동 등록 안 됨**',
         solution: '붙인 직후 **AddCallbacks로 직접 등록**',
         result: '방 목록 **실시간 갱신**',
-        img: 'trouble-3.png',
+        img: 'trouble-3.svg',
       },
     ],
   },
@@ -225,12 +225,12 @@ const PROJECTS = [
     meta: {
       기간: '2026.07.12 ~ 2026.07.14 (3일)',
       인원: '6명',
-      역할: 'AI 글씨 피드백 (OpenAI), Firebase 로그인 · 저장, 랭킹 화면, API 키 보호 프록시, 빌드',
+      역할: 'AI 글씨 피드백 (OpenAI · 현재 빌드 미사용), Firebase 로그인 · 저장, 랭킹 화면, API 키 보호 프록시, 빌드',
       플랫폼: '모바일',
     },
     flow: [
       { src: '01.png', caption: '정밀 쓰기', desc: '본보기 글자를 따라 쓰면 **모양 · 획순**을 채점' },
-      { src: '02.png', caption: 'AI 피드백', desc: 'AI가 글씨를 보고 **어린이 · 성인에 맞춘 말투**로 피드백' },
+      { src: '02.png', caption: '채점 결과', desc: '**획순 · 유사도 · 위치** 세 점수와 **별점**으로 표시' },
       { src: '03.png', caption: '도전 모드', desc: '떨어지는 단어가 **바닥에 닿기 전에** 써서 막기' },
     ],
     arch: {
@@ -248,11 +248,12 @@ const PROJECTS = [
         openai: [925, 80, 'cloud', 'OpenAI', ''],
       },
       edges: [
-        ['pen', 'score', '획 좌표'], ['score', 'ai', '채점 결과'],
-        ['ai', 'fn', '획 좌표 JSON', { off: -9 }], ['fn', 'ai', '피드백', { off: 9 }],
-        ['fn', 'openai', '키 붙여 전달', { off: -9 }], ['openai', 'fn', '응답', { off: 9 }],
+        ['pen', 'score', '획 좌표'], ['score', 'ai', '채점 결과', { dash: true }],
+        ['ai', 'fn', '획 좌표 JSON', { off: -9, dash: true }], ['fn', 'ai', '피드백', { off: 9, dash: true }],
+        ['fn', 'openai', '키 붙여 전달', { off: -9, dash: true }], ['openai', 'fn', '응답', { off: 9, dash: true }],
         ['login', 'auth'], ['auth', 'fauth', '로그인', { both: true }], ['save', 'store', '읽기 · 쓰기', { both: true }],
       ],
+      extra: '점선 = AI 피드백 경로. 구현했지만 **현재 빌드에서는 미사용** — 지금은 앱 안에서 본보기와 비교해 채점',
       points: [
         ['평가기를 추상 클래스로', 'Mock · OpenAI · Template 평가기 **교체 가능**'],
         ['AI가 실패해도 게임은 계속', '오류 시 **기본 점수로 통과** (FailOpen)'],
@@ -274,7 +275,7 @@ const PROJECTS = [
         cause: '앱이 키를 들고 **OpenAI를 직접 호출**',
         solution: '**Cloud Functions 프록시** · 키는 **Secret Manager에만**',
         result: '앱이 유출돼도 **키 안전**',
-        img: 'trouble-2.png',
+        img: 'trouble-2.svg',
       },
       {
         title: '켤 때마다 다시 로그인해야 하는 문제',
@@ -282,7 +283,7 @@ const PROJECTS = [
         cause: 'Firebase 초기화가 오래 걸리는데 **5초만 대기**',
         solution: '대기 시간 **20초**로 늘림',
         result: '다시 켜도 **바로 로비**',
-        img: 'trouble-3.png',
+        img: 'trouble-3.svg',
       },
     ],
   },
@@ -308,7 +309,7 @@ const PROFILE = {
       { date: '재학 중', name: '경북소프트웨어마이스터고등학교', desc: '게임개발과' },
     ]],
     ['산학 프로젝트', [
-      { date: '2026.11 ~ 진행 중', name: 'CatchMind — 캡스톤 프로젝트', desc: '4인 팀 · 웹캠 손 인식 멀티플레이 그림 퀴즈 · 서버 · 네트워크 담당' },
+      { date: '2026.11 ~ 진행 중', name: '핸드마인드 — 캡스톤 프로젝트', desc: '4인 팀 · 웹캠 손 인식 멀티플레이 그림 퀴즈 · 서버 · 네트워크 담당' },
     ]],
     ['활동 · 수상', [
       { date: '2026', name: '시니어 인지기능 향상 해커톤 — 우수상', desc: '(주)에이아이씨유 주최 · 출품작 Senior Party' },
