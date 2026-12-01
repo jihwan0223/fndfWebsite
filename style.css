@@ -399,9 +399,6 @@ a { color: inherit; text-decoration: none; }
 .v-series.hot circle { fill: var(--accent); }
 .vis .v-end { text-anchor: start; font-size: 13px; }
 .v-series.hot .v-end { font-weight: 700; }
-.v-shape rect { fill: #fff; stroke: #8a8a92; stroke-width: 1.2; }
-.v-shape rect.on { fill: #9a9aa2; }
-.v-shape.hot rect.on { fill: var(--accent); }
 .v-bars { list-style: none; display: flex; flex-direction: column; gap: 1cqw; font-size: max(12px, 1.15cqw); }
 .v-bars li { display: grid; grid-template-columns: 1fr auto; gap: 0.3cqw 0.8cqw; align-items: center; }
 .v-bars span { grid-column: 1 / -1; }

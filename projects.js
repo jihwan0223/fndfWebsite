@@ -9,7 +9,6 @@ const PROJECTS = [
     id: 'catchmind',
     title: '핸드마인드',
     headline: '**웹캠 손 인식**으로 그림을 그리고 맞히는 **온라인 멀티플레이** 그림 퀴즈 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
-    intent: '마우스 대신 손가락으로 허공에 그림을 그리며 친구들과 함께 노는 그림 퀴즈.',
     tags: ['Unity', 'C#', 'Photon Fusion (Shared)', 'Photon Voice', 'RPC · 상태 동기화', 'Plastic SCM'],
     // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
     info: [
@@ -21,6 +20,7 @@ const PROJECTS = [
       ['flag', '구분', '산학 캡스톤'],
     ],
     role: '**서버 · 네트워크 전체** — 방 생성 · 입장, 게임 진행 · 정답 판정, 상태 동기화, 방장 교체 복구, 음성 채팅',
+    flowTitle: '서버 동작 흐름',
     flow: [
       { src: '01.png', caption: '방 찾기 · 입장', desc: '로비 **방 목록 실시간 갱신** · 비밀번호 방 · **빠른 입장** (사람 많은 방 우선)' },
       { src: '02.svg', caption: '그림 동기화', desc: '출제자 획을 **4바이트 점 묶음**으로 모아 전송 — 늦게 온 사람에겐 **기록 재전송**' },
@@ -81,9 +81,9 @@ const PROJECTS = [
         ],
       },
       {
-        at: 'arch', title: '핵심 로직 — 그림 공유 · 점수', label: '핵심 로직 2', cols: '1fr 1fr 1.25fr',
+        at: 'arch', title: '핵심 로직 — 그림 전송 최적화', label: '핵심 로직 2', cols: '1fr 1fr',
         cells: [
-          { h: '그림 공유', span: true, type: 'flow', w: 1000, ht: 170,
+          { h: '그림 전송', span: true, type: 'flow', w: 1000, ht: 170,
             nodes: {
               hand: [75, 40, 130, 58, '손끝 위치\n출제자'], pack: [255, 40, 150, 58, '점 하나 4바이트\n가까운 점 버림'], batch: [445, 40, 150, 58, '0.05초 모으기\n묶어서 전송', 'ok'],
               check: [645, 40, 160, 58, '보낸 사람 검사\n출제자만 허용', 'ok'], board: [880, 40, 190, 58, '모두의 그림판\n그리고 기록 보관'],
@@ -93,8 +93,6 @@ const PROJECTS = [
           },
           { h: '점 하나의 크기', type: 'bars', items: [['float 2개', 8, '8바이트'], ['ushort 2개 (적용)', 4, '4바이트', true]], note: '좌표를 정수로 바꿔 **절반**' },
           { h: '1초당 전송 횟수', type: 'bars', items: [['매 프레임', 60, '60번'], ['묶음 전송 (적용)', 20, '최대 20번', true]], note: '60프레임 기준 계산값 · **1/3**' },
-          { h: '맞힌 사람 점수', type: 'line', w: 400, ht: 180, x: [80, 0], y: [0, 20], xTicks: [80, 60, 40, 20, 0], yTicks: [0, 10, 20], xName: '남은 시간(초)',
-            series: [{ name: '1등', pts: [[80, 20], [0, 10]], hot: true }, { name: '3등', pts: [[80, 16], [0, 6]] }, { name: '5등', pts: [[80, 12], [0, 2]] }] },
         ],
       },
     ],
@@ -118,84 +116,104 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'seniorparty',
-    title: 'Senior Party',
-    headline: '시니어의 **인지기능 향상**을 돕는 **인지 훈련 미니게임 10종** 모음 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
-    award: '2026 시니어 인지기능 향상 해커톤 우수상',
-    tags: ['Unity', 'C#', 'UI Toolkit', '모바일', 'Plastic SCM'],
-    github: 'https://github.com/jihwan0223/SeniorParty',
-    portrait: true, // 세로 화면 게임 - 이미지 칸을 세로 비율로
-    // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
+    id: 'writinggrandfather',
+    title: 'Writing Grandfather',
+    headline: '**Firebase**로 로그인 · 저장 · 랭킹을 만든 **모바일 글쓰기 연습** 게임',
+    tags: ['Unity', 'C#', 'Firebase Auth', 'Firestore', 'Cloud Functions', 'GitHub'],
+    github: 'https://github.com/WritingGrandfather/WritingGrandfather',
     info: [
-      ['game', '장르', '인지 훈련 · 미니게임'],
-      ['users', '인원', '팀 (3명)'],
+      ['game', '장르', '글쓰기 연습'],
+      ['users', '인원', '팀 (6명)'],
       ['phone', '플랫폼', '모바일 (Android)'],
-      ['calendar', '기간', '2026.09 ~ 2026.10'],
-      ['layers', '구성', '미니게임 10종'],
-      ['user', '대상', '시니어'],
+      ['calendar', '기간', '2026.07.12 ~ 07.14'],
+      ['flag', '구분', '교내 해커톤'],
+      ['server', '서버', 'Firebase'],
     ],
-    role: '**미니게임 4종** (물건 분류 · 큐브 깎기 · 순서 기억 · 모양 맞추기), **UI 통일**, 사운드, 빌드',
-    flow: [
-      { src: '01.png', caption: '게임 선택', desc: '**10종 인지 훈련** 중 원하는 게임 선택' },
-      { src: '02.png', caption: '큐브 깎기', desc: '보여준 모양을 **기억해** 같은 모양으로 깎기' },
-      { src: '03.png', caption: '결과 화면', desc: '라운드별 O/X와 점수, **다음 난이도 반영**' },
-    ],
+    role: '**Firebase 서버** — 로그인, 클라우드 저장, 랭킹, 보안 규칙, API 키 보호 프록시',
     work: {
-      title: '개발 내용',
+      title: '서버 구현',
       items: [
-        ['cube', '큐브 깎기', '3×3×3 모양을 **외운 뒤 똑같이 깎기** · 맞게 지운 만큼 **부분 점수** · 조각 테두리 **셰이더** 제작'],
-        ['sync', '모양 맞추기', '반전 · 회전으로 목표 모양 만들기 · **최소 조작 횟수를 자동 계산(BFS)**해 점수에 반영'],
-        ['screen', '전체 UI 통일', '10종 게임 화면을 **같은 구성**으로 정리 · 틀리면 줄던 하트를 **문장 피드백**으로 교체'],
+        ['user', '로그인', '**이메일 · 게스트** 로그인 · 앱을 다시 켜면 **자동 로그인**'],
+        ['data', '저장', '게스트는 **기기**에, 계정은 **Firestore**에 저장 — 기기를 바꿔도 **기록 유지**'],
+        ['shield', '보안 규칙', '로그인한 본인의 **uid 문서만** 쓰기 허용 · 순위표는 **누구나 읽기**'],
+        ['key', 'API 키 보호', '앱 대신 **Cloud Functions**가 호출 — 키는 **Secret Manager**에만 보관'],
       ],
     },
     arch: {
+      zones: [[0, 0, 430, 455, '앱 (Unity)'], [500, 0, 250, 455, 'Firebase', true], [820, 0, 180, 455, '외부 API']],
       nodes: {
-        menu: [90, 200, 'home', '메인 메뉴', 'MainMenuController'],
-        base: [320, 200, 'layers', '공통 부모', 'DifficultyGameController'],
-        a: [600, 60, 'game', '물건 분류 · 큐브 깎기', 'ItemSort · CubeCarve', true],
-        b: [600, 200, 'game', '순서 기억 · 모양 맞추기', 'Matrix · RotateGrid', true],
-        c: [600, 340, 'game', '그 외 6종', '팀원 담당'],
-        result: [890, 200, 'check', '결과 문장 피드백', 'ResultMessage', true],
+        login: [95, 80, 'user', '로그인 화면', 'LoginController', true],
+        auth: [330, 80, 'user', '계정 관리', 'AuthManager', true],
+        local: [95, 225, 'phone', '기기 파일', '게스트 기록'],
+        save: [330, 225, 'trophy', '저장 · 랭킹', 'SaveManager · RankingManager', true],
+        ai: [330, 370, 'ai', 'AI 피드백 요청', 'OpenAIHandwritingEvaluator', true],
+        fauth: [625, 80, 'shield', 'Firebase Auth', '이메일 · 게스트'],
+        store: [625, 225, 'data', 'Firestore', '기록 · 순위 · 보안 규칙', true],
+        fn: [625, 370, 'key', 'Cloud Functions', 'OpenAI 키 보관', true],
+        openai: [910, 370, 'cloud', 'OpenAI', ''],
       },
       edges: [
-        ['menu', 'base', '게임 선택'],
-        ['base', 'a', '상속', { dash: true }], ['base', 'b', '상속', { dash: true }], ['base', 'c', '상속', { dash: true }],
-        ['a', 'result'], ['b', 'result', '라운드 결과'], ['c', 'result'],
-        ['result', 'menu', '메뉴로 돌아가기', { arc: 440 }],
+        ['login', 'auth'], ['auth', 'fauth', '로그인', { both: true }],
+        ['save', 'local', '게스트', { both: true }], ['save', 'store', '읽기 · 쓰기', { both: true }],
+        ['ai', 'fn', '요청', { both: true, dash: true }], ['fn', 'openai', '키 붙여 전달', { both: true, dash: true }],
       ],
-      extra: '**SaveManager** JSON 저장 · **SoundManager** 효과음 · **SafeAreaApplier** 노치 대응',
+      extra: '점선 = AI 피드백 경로. 구현했지만 **현재 빌드에서는 미사용**',
       points: [
-        ['추상 클래스로 10종 통일', 'DifficultyGameController 상속 — 새 게임은 **규칙만 구현**'],
-        ['게임마다 씬 분리', '**메뉴 → 게임 씬 → 결과 → 메뉴**'],
-        ['UI Toolkit 커스텀 요소', '진행 원형 · 도형 격자를 **VisualElement로 재사용**'],
+        ['저장 위치를 한 곳에서 결정', '화면은 **저장만 요청**, 기기 · 클라우드는 **SaveManager가 선택**'],
+        ['권한은 서버 규칙으로', '앱을 고쳐도 **남의 기록은 수정 불가**'],
+        ['키는 서버에만', '앱이 유출돼도 **OpenAI 키는 안전**'],
       ],
     },
     pages: [
       {
-        at: 'arch', title: '핵심 로직 — 최소 조작 횟수 (모양 맞추기)', label: '핵심 로직', cols: '1.5fr 1fr',
+        at: 'arch', title: '핵심 로직 — 저장 · API 키 보호', label: '핵심 로직 1',
         cells: [
-          { h: '모양을 한 단계씩 바꿔 가며 목표를 찾음 (BFS)', type: 'bfs', note: '먼저 만난 길이 **가장 적은 횟수** — 이 예시의 정답은 **2번**' },
-          { h: '맞혔을 때 점수', type: 'line', w: 400, ht: 270, x: [0, 7], y: [0, 100], xTicks: [0, 1, 2, 3, 4, 5, 6, 7], yTicks: [0, 50, 100], xName: '최소 횟수보다 더 쓴 횟수',
-            series: [{ name: '', pts: [[0, 100], [1, 90], [2, 80], [3, 70], [4, 60], [5, 50], [6, 50], [7, 50]], hot: true, dots: true }], note: '한 번 더 쓸 때마다 **10점 감점**, 맞히면 **최저 50점**' },
+          { h: '저장 — 로그인 종류에 따라 위치를 나누고, 서버가 권한을 검사', type: 'flow', w: 1000, ht: 215,
+            nodes: {
+              req: [75, 60, 130, 58, '저장 요청'], q: [290, 60, 190, 104, '실제 계정으로\n로그인했나?', 'ask'], rule: [570, 60, 190, 104, '내 uid의\n문서인가?', 'ask'],
+              store: [870, 60, 200, 58, 'Firestore 저장\n기기를 바꿔도 유지', 'ok'], local: [290, 182, 190, 54, '기기 파일에 저장\n게스트'], deny: [570, 182, 150, 54, '거부', 'no'],
+            },
+            edges: [['req', 'q'], ['q', 'rule', '예'], ['rule', 'store', '예'], ['q', 'local', '아니오'], ['rule', 'deny', '아니오']],
+          },
+          { h: 'API 키 보호 — 앱에는 OpenAI 키가 없음', type: 'flow', w: 1000, ht: 215,
+            nodes: {
+              app: [85, 70, 150, 58, '앱\n요청만 보냄'], fn: [315, 70, 170, 58, 'Cloud Functions\n프록시', 'ok'], q: [560, 70, 180, 100, '프록시 암호가\n맞나?', 'ask'],
+              openai: [870, 70, 200, 58, 'OpenAI\n서버가 키를 붙여 전달', 'ok'], deny: [560, 186, 150, 50, '401 거부', 'no'],
+            },
+            edges: [['app', 'fn'], ['fn', 'q'], ['q', 'openai', '예'], ['q', 'deny', '아니오'], ['openai', 'app', '응답', { a: 't', b: 't', via: 8 }]],
+          },
+        ],
+      },
+      {
+        at: 'arch', title: '핵심 로직 — 랭킹 · 보안 규칙', label: '핵심 로직 2',
+        cells: [
+          { h: '랭킹 — 최고 점수만 저장', type: 'flow', w: 1000, ht: 215,
+            nodes: {
+              end: [75, 60, 130, 58, '게임 종료\n점수 제출'], get: [280, 60, 160, 58, '기존 점수 조회\nFirestore'], q: [510, 60, 180, 104, '기존보다\n높은가?', 'ask'],
+              set: [730, 60, 130, 58, '점수 갱신', 'ok'], top: [920, 60, 150, 58, '순위표\n상위 100명 조회'], keep: [510, 182, 150, 54, '기존 점수 유지', 'no'],
+            },
+            edges: [['end', 'get'], ['get', 'q'], ['q', 'set', '예'], ['set', 'top'], ['q', 'keep', '아니오']],
+          },
+          { h: 'Firestore 보안 규칙', type: 'table', rows: [['', '읽기', '쓰기'], ['개인 기록', '본인만', '본인만'], ['순위표', '누구나', '본인 문서만']] },
         ],
       },
     ],
     troubles: [
       {
-        title: '큐브 테두리 굵기가 들쭉날쭉한 문제',
-        problem: '모든 조각에 **같은 굵기의 테두리**를 구현하려 했지만, 위치마다 굵기가 다르고 모서리에서 **끊김**',
-        cause: '조각 사이 **틈** + **뒤집은 껍데기**로 외곽선을 그리는 방식',
-        solution: '틈 없이 붙이고, **면 가장자리에 테두리를 그리는 셰이더**로 교체',
-        result: '어디서나 **같은 굵기** · 조각당 오브젝트 **2개 → 1개**',
-        img: 'trouble-1.png',
+        title: '빌드에 OpenAI 키가 포함되는 문제',
+        problem: '앱에서 **AI 피드백을 받아오게** 구현하려 했지만, 앱 파일 안에 **실제 API 키**가 들어감',
+        cause: '앱이 키를 들고 **OpenAI를 직접 호출**',
+        solution: '**Cloud Functions 프록시** · 키는 **Secret Manager에만**',
+        result: '앱이 유출돼도 **키 안전**',
+        img: 'trouble-2.svg',
       },
       {
-        title: '나가면 결과 없이 게임이 재시작되는 문제',
-        problem: '중간에 나가도 **그때까지의 결과**가 나오게 구현하려 했지만, 결과 없이 빠지거나 다음 라운드가 **저절로 시작**됨',
-        cause: '**예약된 라운드 전환 콜백**이 그대로 실행',
-        solution: '나갈 때 타이머 · 입력 정지 → 결과 표시, **종료 플래그로 콜백 차단**',
-        result: '언제 나가도 **결과 확인** · **3개 게임 공통** 적용',
-        img: 'trouble-2.png',
+        title: '켤 때마다 다시 로그인해야 하는 문제',
+        problem: '한 번 로그인하면 **자동 로그인**되게 구현하려 했지만, 앱을 껐다 켜면 **매번 로그인 화면**',
+        cause: 'Firebase 초기화가 오래 걸리는데 **5초만 대기**',
+        solution: '대기 시간 **20초**로 늘림',
+        result: '다시 켜도 **바로 로비**',
+        img: 'trouble-3.svg',
       },
     ],
   },
@@ -558,22 +576,6 @@ function barsHtml({ items, vertical, log }) {
 const tableHtml = ({ rows, extra }) => `<table class="v-table">${rows.map((r, i) => `<tr>${r.map((c, j) => (i && j ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table>` +
   (extra ? `<h3>${extra.h}</h3>${VIS[extra.type](extra)}` : '');
 
-// 모양 맞추기 BFS 그림: 3x3 모양 하나에 조작 4가지를 적용
-function bfsSvg({ h }) {
-  const ops = [['좌우반전', (r, c) => [r, 2 - c]], ['상하반전', (r, c) => [2 - r, c]], ['왼쪽 90도', (r, c) => [2 - c, r]], ['오른쪽 90도', (r, c) => [c, 2 - r]]];
-  const turn = (shape, f) => shape.map(([r, c]) => f(r, c));
-  const start = [[0, 0], [1, 0], [2, 0], [2, 1]];
-  const S = 18, ys = [50, 140, 230, 320];
-  const grid = (cx, cy, shape, hot) => `<g class="v-shape${hot ? ' hot' : ''}">${[0, 1, 2].map((r) => [0, 1, 2].map((c) =>
-    `<rect class="${shape.some((p) => p[0] === r && p[1] === c) ? 'on' : ''}" x="${cx + (c - 1.5) * S}" y="${cy + (r - 1.5) * S}" width="${S}" height="${S}"/>`).join('')).join('')}</g>`;
-  return vSvg(620, 375, h,
-    ['시작 모양', '1번', '2번'].map((t, i) => `<text class="v-sub" x="${[70, 330, 560][i]}" y="372">${t}</text>`).join('') +
-    grid(70, 185, start) +
-    ops.map(([name, f], i) => `<path class="v-line" d="M105 185C190 185 190 ${ys[i]} 294 ${ys[i]}" marker-end="url(#v-head)"/><text class="v-label" x="238" y="${ys[i] - 8}">${name}</text>${grid(330, ys[i], turn(start, f))}`).join('') +
-    '<path class="v-line hot" d="M366 50C460 50 440 185 520 185" marker-end="url(#v-head)"/><text class="v-label" x="460" y="104">상하반전</text>' +
-    grid(560, 185, turn(turn(start, ops[0][1]), ops[1][1]), true) + '<text class="v-name" x="560" y="238">목표 발견</text>');
-}
-
 // 구조 카드: 이름 · 그림 · 특징 줄 [아이콘, 이름, 설명]
 const panelHtml = ({ tag, name, fit, badge, hot, arch, rows }) => `
   <div class="v-panel${hot ? ' hot' : ''}">
@@ -582,7 +584,7 @@ const panelHtml = ({ tag, name, fit, badge, hot, arch, rows }) => `
     <dl>${rows.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${em(v)}</dd></div>`).join('')}</dl>
   </div>`;
 
-const VIS = { flow: flowSvg, line: lineSvg, bars: barsHtml, table: tableHtml, bfs: bfsSvg, panel: panelHtml };
+const VIS = { flow: flowSvg, line: lineSvg, bars: barsHtml, table: tableHtml, panel: panelHtml };
 
 // ===== PDF식 페이지 (한 장에 블록 최대 3개) =====
 // 구성: 소개 1장 + 프로젝트마다 [표지, 플레이 흐름, 개발 내용, 아키텍처, 핵심 로직, 트러블슈팅]
@@ -652,11 +654,11 @@ function buildDeck() {
         </div>`,
     });
 
-    deck.push({
+    if (p.flow) deck.push({
       project: p,
-      label: `${p.title} · 플레이 흐름`,
+      label: `${p.title} · ${p.flowTitle || '플레이 흐름'}`,
       body: `
-        <h2 class="pg-h">플레이 흐름</h2>
+        <h2 class="pg-h">${p.flowTitle || '플레이 흐름'}</h2>
         <ol class="pg-flow">${p.flow.map((f, i) => `
           <li>
             ${imgSlot(p.id, f.src, f.caption)}
