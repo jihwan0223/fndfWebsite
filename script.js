@@ -45,7 +45,7 @@ if (window.gsap && window.ScrollTrigger) {
       const target = a && document.querySelector(a.getAttribute('href'));
       if (!lenis || !target) return;
       e.preventDefault();
-      lenis.scrollTo(target, { offset: -72 }); // 위쪽 고정 메뉴 높이만큼
+      lenis.scrollTo(target, { offset: -document.querySelector('.topbar').offsetHeight - 8 }); // 위쪽 고정 메뉴 높이만큼
     };
     document.addEventListener('click', onAnchor);
 

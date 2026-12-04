@@ -62,10 +62,12 @@ a { color: inherit; text-decoration: none; }
 .topbar-pdf { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .topbar-pdf:hover { text-decoration: underline; }
 
+/* 좁은 화면: 메뉴는 둘째 줄에서 가로로 밀어 봄 */
 @media (max-width: 600px) {
-  .topbar { gap: 16px; }
-  .nav { gap: 14px; font-size: 13px; }
+  .topbar { flex-wrap: wrap; gap: 8px 16px; padding: 12px 16px 0; }
+  .nav { order: 3; width: 100%; gap: 18px; overflow-x: auto; padding-bottom: 10px; font-size: 13px; white-space: nowrap; scrollbar-width: none; }
   .topbar-pdf { font-size: 13px; }
+  .anchor, .section { scroll-margin-top: 110px; }
 }
 
 /* ===== 자기소개 ===== */
@@ -506,8 +508,9 @@ a { color: inherit; text-decoration: none; }
   .pg-vis, .page .skills { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .v-bars.vertical { height: 220px; }
   .v-bars i { height: 18px; }
-  .arch-scroll { overflow-x: auto; }
+  .arch-scroll, .pg-vis section { overflow-x: auto; }
   .arch { width: 760px; max-height: none; }
+  .vis.wide { width: 720px; max-width: none; }
 }
 
 /* 인쇄 = PDF 저장: A4 가로 한 장에 한 페이지 */

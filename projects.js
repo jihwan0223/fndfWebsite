@@ -512,7 +512,8 @@ function archSvg({ zones = [], nodes, edges, w = 1000, ht = 460 }) {
 // ===== 순서도 · 그래프 (SVG) =====
 const vText = (x, y, lines, lh = 19) => lines.map((t, i) => `<text class="${i ? 'v-sub' : 'v-name'}" x="${x}" y="${y + (i - (lines.length - 1) / 2) * lh + 5}">${t}</text>`).join('');
 const V_HEAD = '<defs><marker id="v-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>';
-const vSvg = (w, ht, label, body) => `<svg class="vis" viewBox="0 0 ${w} ${ht}" role="img" aria-label="${label}">${V_HEAD}${body}</svg>`;
+// 가로로 긴 그림(wide)은 좁은 화면에서 줄이지 않고 옆으로 밀어 봄
+const vSvg = (w, ht, label, body) => `<svg class="vis${w >= 800 ? ' wide' : ''}" viewBox="0 0 ${w} ${ht}" role="img" aria-label="${label}">${V_HEAD}${body}</svg>`;
 
 // 순서도. nodes: id: [가운데 x, y, 너비, 높이, '제목\n설명', 'ok' 강조 | 'no' 흐림 | 'ask' 마름모]
 // edges: [시작, 끝, 설명, { a, b: 나가고 들어오는 면(l r t b), via: 돌아가는 선의 y, curve: 둥글게 }]

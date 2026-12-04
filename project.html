@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>정지환 — 프로젝트</title>
+<title>정지환 포트폴리오</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
@@ -31,7 +31,7 @@
   } else {
     const p = PROJECTS[idx];
     const next = PROJECTS[(idx + 1) % PROJECTS.length];
-    document.title = `${p.title} — 정지환`;
+    document.title = `${p.title} · 정지환 포트폴리오`;
     deck.innerHTML = renderDeck((pg) => pg.project === p) + `
       <a class="next-project" href="project.html?id=${next.id}">
         <span>다음 프로젝트</span>
