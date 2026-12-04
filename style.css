@@ -417,7 +417,7 @@ a { color: inherit; text-decoration: none; }
 /* 구조 카드 */
 .pg-vis section:has(.v-panel) { display: flex; }
 .v-panel { flex: 1; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-.v-panel header { position: relative; padding: 1.3cqw 1.8cqw; background: #e7f3ed; }
+.v-panel header { position: relative; padding: 1.1cqw 1.8cqw; background: #e7f3ed; }
 .v-panel header span { font-size: max(11px, 1cqw); font-weight: 700; letter-spacing: 0.14em; color: var(--accent); }
 .v-panel header b { display: block; font-size: max(19px, 2.2cqw); line-height: 1.3; }
 .v-panel header p { font-size: max(12px, 1.2cqw); color: var(--fg-dim); }
@@ -426,9 +426,11 @@ a { color: inherit; text-decoration: none; }
 .v-panel.hot header :is(span, b, p) { color: #fff; }
 .v-panel .arch { width: 100%; padding: 0.8cqw 1cqw 0; }
 .v-panel dl { padding: 0 1.8cqw 1cqw; }
-.v-panel dl div { display: grid; grid-template-columns: auto 6em 1fr; gap: 0 0.8cqw; align-items: center; padding: 0.65cqw 0; border-top: 1px solid var(--line); font-size: max(13px, 1.25cqw); }
+.v-panel dl div { display: grid; grid-template-columns: auto 6em 1fr; gap: 0 0.8cqw; align-items: center; padding: 0.5cqw 0; border-top: 1px solid var(--line); font-size: max(13px, 1.25cqw); }
 .v-panel dl .icon { font-size: max(16px, 1.5cqw); }
 .v-panel dt { color: var(--fg-dim); }
+.pg-verdict { display: flex; gap: 1cqw; align-items: center; margin-top: 1cqw; padding: 1cqw 1.6cqw; border-radius: 12px; background: rgba(11, 135, 75, 0.07); font-size: max(13px, 1.3cqw); line-height: 1.6; }
+.pg-verdict .icon { font-size: max(20px, 2.2cqw); }
 
 /* 게임 정보 */
 .pg-info { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8cqw; margin-top: 1.8cqw; }

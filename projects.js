@@ -347,10 +347,11 @@ const PROFILE = {
   // 프로젝트 앞에 오는 페이지 (프로젝트의 pages 와 같은 모양)
   pages: [
     {
-      title: '서버 아키텍처 — 두 가지 구조', label: '서버 아키텍처', cols: '1fr 1fr',
+      title: '서버 설계 기준 — 동기화 빈도로 구조를 고름', label: '서버 설계 기준', cols: '1fr 1fr',
+      note: '**핸드마인드는 릴레이를 선택** — 그림은 출제자 1명만 초당 최대 **20회** 보내고, 정답 판정은 채팅이 올 때만 실행해 **매 틱 동기화가 필요 없음**. 10명이 초당 60회씩 보내는 FPS라면 **600회**(가정)라 데디케이티드가 맞음',
       cells: [
         { type: 'panel', tag: 'RELAY', name: '릴레이 서버', fit: '저빈도 동기화 — 그림 퀴즈 · 턴제 · 파티', badge: '핸드마인드 적용',
-          arch: { w: 520, ht: 310,
+          arch: { w: 520, ht: 305,
             nodes: {
               a: [70, 55, 'user', '참가자', '요청'], b: [70, 225, 'user', '참가자', '요청'], cloud: [260, 130, 'cloud', 'Photon Cloud', '방 연결 · 중계'],
               c: [450, 55, 'user', '참가자', '요청'], host: [450, 225, 'server', '방장', '진행 · 판정', true],
@@ -358,26 +359,13 @@ const PROFILE = {
             edges: [['a', 'cloud', '', { both: true }], ['b', 'cloud', '', { both: true }], ['c', 'cloud', '', { both: true }], ['host', 'cloud', '', { both: true }]] },
           rows: [['shield', '판정 권한', '**방장**이 판정하고 결과를 전원에게 동기화'], ['sync', '동기화', '값이 **바뀔 때만** 전송'], ['key', '보안', '방장을 **신뢰**하는 전제'], ['coin', '비용', '**낮음** — 전용 서버가 필요 없음']] },
         { type: 'panel', tag: 'DEDICATED', name: '데디케이티드 서버', fit: '고빈도 동기화 — FPS · 액션', hot: true,
-          arch: { w: 520, ht: 310,
+          arch: { w: 520, ht: 305,
             nodes: {
               users: [55, 140, 'users', '참가자', '입력만 전송'], nginx: [190, 50, 'globe', 'nginx', '로드 밸런싱'], api: [335, 50, 'game', '매칭 서버', '로그인 · 매칭'],
               game: [335, 225, 'server', '게임 서버', '시뮬레이션 · 판정', true], db: [465, 140, 'data', 'DB', '계정 · 전적'],
             },
             edges: [['users', 'nginx', 'HTTP'], ['nginx', 'api'], ['api', 'db'], ['api', 'game', '방 배정', { dash: true }], ['users', 'game', 'UDP', { both: true }], ['game', 'db']] },
           rows: [['shield', '판정 권한', '**서버**가 직접 시뮬레이션하고 판정'], ['sync', '동기화', '**매 틱** 전송'], ['key', '보안', '서버가 입력을 **검증**'], ['coin', '비용', '**높음** — 서버를 직접 운영']] },
-      ],
-    },
-    {
-      title: '서버 아키텍처 — 선택 기준', label: '서버 아키텍처',
-      cells: [
-        { h: '두 가지 질문으로 구조를 결정', type: 'flow', w: 1000, ht: 250,
-          nodes: {
-            start: [75, 70, 130, 58, '게임 특성'], q1: [290, 70, 210, 116, '매 틱 동기화가\n필요한가?', 'ask'], q2: [580, 70, 220, 116, '조작이 승패에\n치명적인가?', 'ask'],
-            relay: [880, 70, 200, 66, '릴레이 서버\n핸드마인드', 'ok'], ded: [435, 215, 190, 62, '데디케이티드 서버\nFPS · 액션'],
-          },
-          edges: [['start', 'q1'], ['q1', 'q2', '아니오'], ['q2', 'relay', '아니오'], ['q1', 'ded', '예', { a: 'b', b: 'l' }], ['q2', 'ded', '예', { a: 'b', b: 'r' }]],
-        },
-        { h: '판정하는 쪽이 초당 받는 입력 (10명 기준)', type: 'bars', items: [['릴레이 · 그림 퀴즈 — 출제자 1명 × 20회', 20, '최대 20회'], ['데디케이티드 · FPS — 10명 × 60회', 600, '600회', true]], note: 'FPS는 초당 60회 전송을 **가정한 계산값** — 입력량이 **30배** 차이' },
       ],
     },
   ],
@@ -627,7 +615,8 @@ function buildDeck() {
           ${VIS[c.type](c)}
           ${c.note ? `<p class="dim">${em(c.note)}</p>` : ''}
         </section>`).join('')}
-      </div>`,
+      </div>
+      ${g.note ? `<p class="pg-verdict">${icon('check')}<span>${em(g.note)}</span></p>` : ''}`,
   });
   PROFILE.pages.forEach((g) => pushPage(g, null));
 

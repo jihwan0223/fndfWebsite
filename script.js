@@ -14,8 +14,8 @@ document.getElementById('projectList').innerHTML = PROJECTS.map((p) => `
 
 document.getElementById('skillList').innerHTML = skillCards();
 
-// 서버 아키텍처: PDF와 같은 페이지
-document.getElementById('serverPages').innerHTML = renderDeck((pg) => pg.label === '서버 아키텍처');
+// 서버 설계 기준: PDF와 같은 페이지
+document.getElementById('serverPages').innerHTML = renderDeck((pg) => pg.label === '서버 설계 기준');
 
 document.getElementById('historyList').innerHTML = PROFILE.history.map(([title, items]) => `
   <div class="cv-group">
