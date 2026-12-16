@@ -26,6 +26,8 @@ const PROJECTS = [
       { src: '02.svg', caption: '그림 동기화', desc: '출제자 획을 **4바이트 점 묶음**으로 모아 전송 — 늦게 온 사람에겐 **기록 재전송**' },
       { src: '03.png', caption: '서버 판정', desc: '정답 채팅은 **방장에게만** 전송 → 방장이 판정 · 점수 → **결과만 모두에게**' },
     ],
+    // video: 시연 영상 (videos/ 안 파일). 사이트는 바로 재생, PDF는 깃허브 영상 링크
+    video: '',
     work: {
       title: '서버 구현',
       items: [
@@ -60,17 +62,52 @@ const PROJECTS = [
     },
     pages: [
       {
-        at: 'arch', title: '핵심 로직 — 게임 진행 · 정답 판정', label: '핵심 로직 1',
+        at: 'start', title: '전체 게임 흐름 (초록: 네트워크 구간)', label: '전체 게임 흐름',
         cells: [
-          { h: '게임 진행 — 방장이 단계를 바꾸면 모두의 화면이 따라감', type: 'flow', w: 1000, ht: 150,
+          { type: 'flow', w: 1000, ht: 200,
             nodes: {
-              wait: [75, 60, 130, 58, '대기실\n2 ~ 10명'], choose: [290, 60, 150, 58, '제시어 고르기\n10초'], draw: [510, 60, 150, 58, '그리기\n80초', 'ok'],
-              result: [720, 60, 130, 58, '결과\n4초'], over: [925, 60, 130, 58, '게임 종료\n8초'],
+              start: [62, 85, 110, 62, '시작\n닉네임 입력'], lobby: [200, 85, 130, 62, '① 로비\n방 목록', 'ok'], room: [345, 85, 130, 62, '② 대기실\n2 ~ 10명', 'ok'],
+              choose: [490, 85, 130, 62, '③ 제시어 고르기\n10초', 'ok'], draw: [635, 85, 130, 62, '④ 그리기 · 정답\n80초', 'ok'], result: [775, 85, 120, 62, '⑤ 결과\n4초', 'ok'], over: [915, 85, 120, 62, '⑤ 게임 종료\n8초', 'ok'],
             },
-            edges: [['wait', 'choose', '시작'], ['choose', 'draw'], ['draw', 'result'], ['result', 'over', '끝'],
-              ['result', 'choose', '다음 출제자', { a: 'b', b: 'b', via: 130 }], ['over', 'wait', '다시 대기실로', { a: 't', b: 't', via: 8 }]],
-          },
-          { h: '정답 판정 — 방장 한 곳에서만 실행', type: 'flow', w: 1000, ht: 240,
+            edges: [['start', 'lobby'], ['lobby', 'room'], ['room', 'choose'], ['choose', 'draw'], ['draw', 'result'], ['result', 'over'],
+              ['result', 'choose', '다음 출제자', { a: 'b', b: 'b', via: 160 }], ['over', 'room', '다시 대기실로', { a: 't', b: 't', via: 18 }]] },
+          { h: '네트워크 구간 구현', type: 'table', rows: [
+            ['구간', '구현'],
+            ['① 로비', 'Photon Cloud에서 **방 목록을 실시간 수신** · 방마다 **고유 이름(GUID)** · 비밀번호는 **해시로 비교**'],
+            ['② 대기실', '입장 시 **음성 방 자동 입장** · 2명 이상 시 방장이 시작'],
+            ['③ 제시어', '제시어 후보는 **출제자에게만** RPC 전송 · 다른 사람은 정답 확인 불가'],
+            ['④ 그리기 · 정답', '획은 **0.05초 단위로 묶어** 전송 · 정답 채팅은 **방장에게만** 전송 · 방장이 판정'],
+            ['⑤ 결과 · 종료', '단계 · 타이머 · 점수를 **[Networked] 상태**로 관리 · 전원 화면 동시 전환'],
+            ['언제든', '방장 퇴장 시 **새 방장이 이어받음** · 연결 끊김 시 **로비 자동 재접속**'],
+          ] },
+        ],
+      },
+      {
+        at: 'arch', title: '서버 구조 선택 — 릴레이', label: '서버 구조 선택', cols: '1fr 1fr',
+        note: '**릴레이 선택** — 그림 전송은 출제자 1명 · 초당 최대 **20회**, 정답 판정은 채팅 수신 시에만 실행 · **매 틱 동기화 불필요**. FPS(10명 × 초당 60회 = **600회**, 가정)는 데디케이티드 적합',
+        cells: [
+          { type: 'panel', tag: 'RELAY', name: '릴레이 서버', fit: '저빈도 동기화 — 그림 퀴즈 · 턴제 · 파티', badge: '이 프로젝트',
+            arch: { w: 520, ht: 305,
+              nodes: {
+                a: [70, 55, 'user', '참가자', '요청'], b: [70, 225, 'user', '참가자', '요청'], cloud: [260, 130, 'cloud', 'Photon Cloud', '방 연결 · 중계'],
+                c: [450, 55, 'user', '참가자', '요청'], host: [450, 225, 'server', '방장', '진행 · 판정', true],
+              },
+              edges: [['a', 'cloud', '', { both: true }], ['b', 'cloud', '', { both: true }], ['c', 'cloud', '', { both: true }], ['host', 'cloud', '', { both: true }]] },
+            rows: [['shield', '판정 권한', '**방장**이 판정하고 결과를 전원에게 동기화'], ['sync', '동기화', '값이 **바뀔 때만** 전송'], ['key', '보안', '방장을 **신뢰**하는 전제'], ['coin', '비용', '**낮음** — 전용 서버가 필요 없음']] },
+          { type: 'panel', tag: 'DEDICATED', name: '데디케이티드 서버', fit: '고빈도 동기화 — FPS · 액션', hot: true,
+            arch: { w: 520, ht: 305,
+              nodes: {
+                users: [55, 140, 'users', '참가자', '입력만 전송'], nginx: [190, 50, 'globe', 'nginx', '로드 밸런싱'], api: [335, 50, 'game', '매칭 서버', '로그인 · 매칭'],
+                game: [335, 225, 'server', '게임 서버', '시뮬레이션 · 판정', true], db: [465, 140, 'data', 'DB', '계정 · 전적'],
+              },
+              edges: [['users', 'nginx', 'HTTP'], ['nginx', 'api'], ['api', 'db'], ['api', 'game', '방 배정', { dash: true }], ['users', 'game', 'UDP', { both: true }], ['game', 'db']] },
+            rows: [['shield', '판정 권한', '**서버**가 직접 시뮬레이션하고 판정'], ['sync', '동기화', '**매 틱** 전송'], ['key', '보안', '서버가 입력을 **검증**'], ['coin', '비용', '**높음** — 서버를 직접 운영']] },
+        ],
+      },
+      {
+        at: 'arch', title: '핵심 로직 — 정답 판정', label: '핵심 로직 1',
+        cells: [
+          { h: '정답 판정 — 방장만 실행', type: 'flow', w: 1000, ht: 240,
             nodes: {
               chat: [75, 70, 130, 58, '채팅 입력\n모든 참가자'], host: [250, 70, 130, 58, '방장에게만\n전송', 'ok'],
               q1: [450, 70, 180, 100, '제시어와\n같은가?', 'ask'], q2: [690, 70, 200, 110, '답을 아는 사람이\n답을 썼나?', 'ask'],
@@ -78,6 +115,12 @@ const PROJECTS = [
             },
             edges: [['chat', 'host'], ['host', 'q1'], ['q1', 'q2', '아니오'], ['q2', 'pass', '아니오'], ['q1', 'score', '예'], ['q2', 'block', '예']],
           },
+          { h: '방장 판정 효과', type: 'table', rows: [
+            ['방식', '효과'],
+            ['제시어를 **방장 · 출제자만** 앎', '다른 사람 화면 · 패킷에 **정답 없음** · 훔쳐보기 차단'],
+            ['점수를 **방장만** 바꿈', '동시 정답에도 **순위 중복 없음**'],
+            ['출제자 · 맞힌 사람이 **정답을 쓰면 차단**', '채팅으로 **정답을 흘리는 것 방지**'],
+          ] },
         ],
       },
       {
@@ -130,6 +173,7 @@ const PROJECTS = [
       ['server', '서버', 'Firebase'],
     ],
     role: '**Firebase 서버** — 로그인, 클라우드 저장, 랭킹, 보안 규칙, API 키 보호 프록시',
+    video: '',
     work: {
       title: '서버 구현',
       items: [
@@ -166,16 +210,35 @@ const PROJECTS = [
     },
     pages: [
       {
+        at: 'start', title: '전체 게임 흐름 (초록: 서버 구간)', label: '전체 게임 흐름',
+        cells: [
+          { type: 'flow', w: 1000, ht: 230,
+            nodes: {
+              start: [70, 60, 120, 58, '앱 시작'], auto: [255, 60, 160, 58, '① 자동 로그인\n로그인 기록 복원', 'ok'], lobby: [470, 60, 150, 58, '로비\n모드 선택'],
+              game: [690, 60, 160, 58, '게임 플레이\n도전 · 정밀 쓰기'], save: [900, 60, 160, 58, '③ 점수 저장\n기기 / Firestore', 'ok'],
+              login: [255, 190, 160, 58, '② 로그인\n이메일 · 게스트', 'ok'], rank: [900, 190, 160, 58, '④ 랭킹\n상위 100명', 'ok'],
+            },
+            edges: [['start', 'auto'], ['auto', 'lobby', '기록 있음'], ['auto', 'login', '없음'], ['login', 'lobby', '', { a: 'r', b: 'b' }], ['lobby', 'game'], ['game', 'save', '도전 종료'], ['save', 'rank']] },
+          { h: '서버 구간 구현', type: 'table', rows: [
+            ['구간', '구현'],
+            ['① 자동 로그인', 'Firebase Auth **로그인 기록 복원** · 초기화 느린 기기 **최대 20초 대기**'],
+            ['② 로그인', '**이메일 · 게스트** 로그인 · Firebase 없이도 게스트는 **기기 저장**'],
+            ['③ 점수 저장', '게스트는 **기기 파일**, 계정은 **Firestore** · 보안 규칙으로 **본인 문서만** 쓰기'],
+            ['④ 랭킹', '기존 점수보다 **높을 때만 갱신** · **상위 100명** 조회'],
+          ] },
+        ],
+      },
+      {
         at: 'arch', title: '핵심 로직 — 저장 · API 키 보호', label: '핵심 로직 1',
         cells: [
-          { h: '저장 — 로그인 종류에 따라 위치를 나누고, 서버가 권한을 검사', type: 'flow', w: 1000, ht: 215,
+          { h: '저장 — 로그인 종류별 저장 위치 분리 · 서버 권한 검사', type: 'flow', w: 1000, ht: 215,
             nodes: {
               req: [75, 60, 130, 58, '저장 요청'], q: [290, 60, 190, 104, '실제 계정으로\n로그인했나?', 'ask'], rule: [570, 60, 190, 104, '내 uid의\n문서인가?', 'ask'],
               store: [870, 60, 200, 58, 'Firestore 저장\n기기를 바꿔도 유지', 'ok'], local: [290, 182, 190, 54, '기기 파일에 저장\n게스트'], deny: [570, 182, 150, 54, '거부', 'no'],
             },
             edges: [['req', 'q'], ['q', 'rule', '예'], ['rule', 'store', '예'], ['q', 'local', '아니오'], ['rule', 'deny', '아니오']],
           },
-          { h: 'API 키 보호 — 앱에는 OpenAI 키가 없음', type: 'flow', w: 1000, ht: 215,
+          { h: 'API 키 보호 — 앱에 OpenAI 키 없음', type: 'flow', w: 1000, ht: 215,
             nodes: {
               app: [85, 70, 150, 58, '앱\n요청만 보냄'], fn: [315, 70, 170, 58, 'Cloud Functions\n프록시', 'ok'], q: [560, 70, 180, 100, '프록시 암호가\n맞나?', 'ask'],
               openai: [870, 70, 200, 58, 'OpenAI\n서버가 키를 붙여 전달', 'ok'], deny: [560, 186, 150, 50, '401 거부', 'no'],
@@ -222,7 +285,7 @@ const PROJECTS = [
     title: 'Break The Wax World',
     headline: '왁스로 뒤덮인 오브젝트를 **부수며 성장**하는 **도파민 클리커** 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
     intent: '깨지는 소리와 연출이 핵심인 왁뿌 숏폼 유행을, 달걀부터 지구까지 직접 부수는 클리커로.',
-    tags: ['Unity', 'C#', 'Feel'],
+    tags: ['Unity', 'C#', 'Feel', 'Claude Code', 'Unity MCP'],
     github: 'https://github.com/jihwan0223/BreakTheWaxWorrld',
     // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
     info: [
@@ -253,6 +316,8 @@ const PROJECTS = [
         { src: 'rebirth-2.png', caption: '별조각으로 찍는 영구 강화 트리' },
       ]],
     ],
+    aiNote: 'Claude Code · Unity MCP · **AI 코드 리뷰**로 **오버플로 · 세이브 누락** 버그 수정',
+    video: 'videos/breakthewaxworld.mp4',
     work: {
       title: '개발 내용',
       items: [
@@ -300,9 +365,27 @@ const PROJECTS = [
         ],
       },
       {
+        at: 'work', title: 'AI 활용', label: 'AI 활용',
+        cells: [
+          { h: '작업 순서', type: 'flow', w: 1000, ht: 175,
+            nodes: {
+              ask: [100, 70, 160, 62, '요청\n기능 · 수정 (나)'], edit: [370, 70, 190, 62, '계획 · 코드 수정\nClaude Code', 'ok'],
+              check: [640, 70, 200, 62, '컴파일 · 콘솔 오류 확인\nUnity MCP', 'ok'], play: [900, 70, 170, 62, '플레이 확인\n커밋 (나)'],
+            },
+            edges: [['ask', 'edit'], ['edit', 'check'], ['check', 'play', '오류 없음'], ['check', 'edit', '오류 시 재수정', { a: 'b', b: 'b', via: 140 }]] },
+          { h: 'AI 코드 리뷰 버그 수정', type: 'table', rows: [
+            ['버그', '수정'],
+            ['맵 배율 곱셈 시 결정 개수 **int 오버플로**', '계산 위치 통합 · **long** 계산'],
+            ['관문 연출 기록 **세이브 누락**', '연출 후 **저장 표시** 추가'],
+            ['트리 닫을 때 **꺼진 노드에서 연출 실행 오류**', '닫을 때 연출 · 흔들림 **중지 · 원상 복구**'],
+          ] },
+        ],
+        note: '커밋 186개 중 **55개 AI 공동 작성** · AI 오류 확인 · 리뷰 후 **직접 플레이로 최종 확인**',
+      },
+      {
         at: 'arch', title: '핵심 로직 — 파편 처리 · 무기 성장', label: '핵심 로직', cols: '1fr 1fr',
         cells: [
-          { h: '파편 처리 — 재화 값은 그대로, 오브젝트 수만 제한', span: true, type: 'flow', w: 1000, ht: 175,
+          { h: '파편 처리 — 재화 유지 · 오브젝트 수 제한', span: true, type: 'flow', w: 1000, ht: 175,
             nodes: {
               hit: [75, 50, 130, 58, '파괴\n보상 계산'], cap: [255, 50, 160, 58, '최대 50개로 제한\n값을 나눠 담음', 'ok'], q: [475, 50, 180, 92, '바닥에\n자리 있나?', 'ask'],
               pool: [695, 50, 160, 58, '풀에서 꺼내 배치\n기본 400개까지', 'ok'], pick: [910, 50, 150, 58, '줍기\n풀에 반납'], merge: [475, 150, 220, 44, '기존 파편에 값을 합침', 'no'],
@@ -343,31 +426,6 @@ const PROFILE = {
     ['언어', [['csharp', 'C#']], ['API 연동', 'JSON']],
     ['AI', [['claude', 'Claude Code'], ['unity', 'Unity MCP']], []],
     ['툴', [['git', 'Git'], ['github', 'GitHub'], ['plastic', 'Plastic SCM'], ['vscode', 'VS Code'], ['notion', 'Notion']], []],
-  ],
-  // 프로젝트 앞에 오는 페이지 (프로젝트의 pages 와 같은 모양)
-  pages: [
-    {
-      title: '서버 설계 기준 — 동기화 빈도로 구조를 고름', label: '서버 설계 기준', cols: '1fr 1fr',
-      note: '**핸드마인드는 릴레이를 선택** — 그림은 출제자 1명만 초당 최대 **20회** 보내고, 정답 판정은 채팅이 올 때만 실행해 **매 틱 동기화가 필요 없음**. 10명이 초당 60회씩 보내는 FPS라면 **600회**(가정)라 데디케이티드가 맞음',
-      cells: [
-        { type: 'panel', tag: 'RELAY', name: '릴레이 서버', fit: '저빈도 동기화 — 그림 퀴즈 · 턴제 · 파티', badge: '핸드마인드 적용',
-          arch: { w: 520, ht: 305,
-            nodes: {
-              a: [70, 55, 'user', '참가자', '요청'], b: [70, 225, 'user', '참가자', '요청'], cloud: [260, 130, 'cloud', 'Photon Cloud', '방 연결 · 중계'],
-              c: [450, 55, 'user', '참가자', '요청'], host: [450, 225, 'server', '방장', '진행 · 판정', true],
-            },
-            edges: [['a', 'cloud', '', { both: true }], ['b', 'cloud', '', { both: true }], ['c', 'cloud', '', { both: true }], ['host', 'cloud', '', { both: true }]] },
-          rows: [['shield', '판정 권한', '**방장**이 판정하고 결과를 전원에게 동기화'], ['sync', '동기화', '값이 **바뀔 때만** 전송'], ['key', '보안', '방장을 **신뢰**하는 전제'], ['coin', '비용', '**낮음** — 전용 서버가 필요 없음']] },
-        { type: 'panel', tag: 'DEDICATED', name: '데디케이티드 서버', fit: '고빈도 동기화 — FPS · 액션', hot: true,
-          arch: { w: 520, ht: 305,
-            nodes: {
-              users: [55, 140, 'users', '참가자', '입력만 전송'], nginx: [190, 50, 'globe', 'nginx', '로드 밸런싱'], api: [335, 50, 'game', '매칭 서버', '로그인 · 매칭'],
-              game: [335, 225, 'server', '게임 서버', '시뮬레이션 · 판정', true], db: [465, 140, 'data', 'DB', '계정 · 전적'],
-            },
-            edges: [['users', 'nginx', 'HTTP'], ['nginx', 'api'], ['api', 'db'], ['api', 'game', '방 배정', { dash: true }], ['users', 'game', 'UDP', { both: true }], ['game', 'db']] },
-          rows: [['shield', '판정 권한', '**서버**가 직접 시뮬레이션하고 판정'], ['sync', '동기화', '**매 틱** 전송'], ['key', '보안', '서버가 입력을 **검증**'], ['coin', '비용', '**높음** — 서버를 직접 운영']] },
-      ],
-    },
   ],
   // 이력: [제목, 항목들]. todo: true 인 항목은 흐리게 보이는 자리표시 — 실제 내용으로 바꾸고 todo를 지우면 됨
   history: [
@@ -562,7 +620,7 @@ function barsHtml({ items, vertical, log }) {
     <li class="${hot ? 'hot' : ''}"><span>${name.replace('\n', '<br>')}</span><i style="--v: ${((scale(v) / max) * 100).toFixed(1)}%"></i><b>${show || v}</b></li>`).join('')}</ul>`;
 }
 
-const tableHtml = ({ rows, extra }) => `<table class="v-table">${rows.map((r, i) => `<tr>${r.map((c, j) => (i && j ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table>` +
+const tableHtml = ({ rows, extra }) => `<table class="v-table">${rows.map((r, i) => `<tr>${r.map((c, j) => (i && j ? `<td>${em(c)}</td>` : `<th>${em(c)}</th>`)).join('')}</tr>`).join('')}</table>` +
   (extra ? `<h3>${extra.h}</h3>${VIS[extra.type](extra)}` : '');
 
 // 구조 카드: 이름 · 그림 · 특징 줄 [아이콘, 이름, 설명]
@@ -602,7 +660,7 @@ function buildDeck() {
     project: null,
     label: '기술 스택',
     body: `<h2 class="pg-h">기술 스택</h2><div class="skills">${skillCards()}</div>`,
-  }];
+  }, { project: null, label: '목차', body: '' }];
 
   // 그래프 · 순서도 페이지
   const pushPage = (g, project) => deck.push({
@@ -619,10 +677,9 @@ function buildDeck() {
       </div>
       ${g.note ? `<p class="pg-verdict">${icon('check')}<span>${em(g.note)}</span></p>` : ''}`,
   });
-  PROFILE.pages.forEach((g) => pushPage(g, null));
 
   for (const p of PROJECTS) {
-    // pages: 그래프 · 순서도 페이지. at = 'flow'(플레이 흐름 뒤) | 'arch'(아키텍처 뒤)
+    // pages: 그래프 · 순서도 페이지. at = 'start'(표지 뒤) | 'flow'(플레이 흐름 뒤) | 'work'(개발 내용 뒤) | 'arch'(아키텍처 뒤)
     const pushPages = (at) => (p.pages || []).filter((g) => g.at === at).forEach((g) => pushPage(g, p));
 
     deck.push({
@@ -630,7 +687,10 @@ function buildDeck() {
       label: p.title,
       body: `
         <div class="pg-cover">
-          ${imgSlot(p.id, 'thumb.png', `${p.title} 대표 이미지`)}
+          ${p.video ? `<div class="pg-video">
+            <video src="${p.video}" poster="images/${p.id}/thumb.png" controls muted playsinline preload="metadata"></video>
+            <a href="${PROFILE.github}/fndfWebsite/blob/main/${p.video}" target="_blank" rel="noopener">${imgSlot(p.id, 'thumb.png', `${p.title} 시연 영상`)}<span>▶ 시연 영상 보기</span></a>
+          </div>` : imgSlot(p.id, 'thumb.png', `${p.title} 대표 이미지`)}
           <div>
             ${p.award ? `<p class="pg-badge">★ ${p.award}</p>` : ''}
             <h1 class="pg-title">${p.title}</h1>
@@ -639,10 +699,13 @@ function buildDeck() {
             ${tagList(p.tags)}
             <dl class="pg-info">${p.info.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
             <p class="pg-role"><b>맡은 일</b> ${em(p.role)}</p>
+            ${p.aiNote ? `<p class="pg-role pg-ai-note">${techIcon('claude')}<b>AI 활용</b> ${em(p.aiNote)}</p>` : ''}
             ${p.github ? `<p class="pg-link"><a href="${p.github}" target="_blank" rel="noopener">${p.github.replace('https://', '')}</a></p>` : ''}
           </div>
         </div>`,
     });
+
+    pushPages('start');
 
     if (p.flow) deck.push({
       project: p,
@@ -679,6 +742,8 @@ function buildDeck() {
         <ul class="pg-work">${p.work.items.map(([ic, t, d]) => `<li>${icon(ic)}<div><b>${t}</b><p>${em(d)}</p></div></li>`).join('')}</ul>`,
     });
 
+    pushPages('work');
+
     if (p.arch) deck.push({
       project: p,
       label: `${p.title} · 아키텍처`,
@@ -714,6 +779,11 @@ function buildDeck() {
         </div>`,
     }));
   }
+  // 목차: 프로젝트 순서 = 목차 순서, 누르면 그 쪽으로 이동
+  deck[2].body = `<h2 class="pg-h">목차</h2><ol class="pg-toc">${PROJECTS.map((p, i) => {
+    const no = deck.findIndex((pg) => pg.project === p) + 1;
+    return `<li><a href="#page-${no}"><span class="accent">${String(i + 1).padStart(2, '0')}</span><div><b>${p.title}</b><p>${p.info.slice(0, 3).map((r) => r[2]).join(' · ')}</p><p class="dim">${em(p.headline)}</p></div><em>p.${no}</em></a></li>`;
+  }).join('')}</ol>`;
   return deck;
 }
 
@@ -723,7 +793,7 @@ function renderDeck(filter) {
   return deck.map((pg, i) => ({ pg, no: i + 1 }))
     .filter(({ pg }) => !filter || filter(pg))
     .map(({ pg, no }) => `
-      <section class="page${pg.project?.portrait ? ' portrait' : ''}">
+      <section class="page${pg.project?.portrait ? ' portrait' : ''}" id="page-${no}">
         <header class="pg-head"><span>${pg.label}</span><span>${String(no).padStart(2, '0')} / ${deck.length}</span></header>
         <div class="pg-body">${pg.body}</div>
       </section>`).join('');

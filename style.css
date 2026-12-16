@@ -241,8 +241,13 @@ a { color: inherit; text-decoration: none; }
 .page .skill-card p { font-size: max(13px, 1.6cqw); }
 .page .skill-card .tech-icon { width: max(24px, 3cqw); height: max(24px, 3cqw); }
 .page .skill-card .icon { font-size: max(24px, 3cqw); }
-.server-pages { display: grid; gap: 24px; }
-.server-pages .pg-head { display: none; }
+/* 목차 */
+.pg-toc { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.4cqw; }
+.pg-toc a { display: grid; grid-template-columns: auto 1fr auto; gap: 2cqw; align-items: center; padding: 1.8cqw 2.2cqw; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.pg-toc .accent { font-size: max(22px, 3cqw); font-weight: 800; }
+.pg-toc b { font-size: max(18px, 2.2cqw); }
+.pg-toc p { font-size: max(13px, 1.35cqw); }
+.pg-toc em { font-style: normal; font-size: max(14px, 1.5cqw); color: var(--fg-dim); }
 
 /* ===== 수상 · 경력 ===== */
 .history { list-style: none; }
@@ -327,6 +332,10 @@ a { color: inherit; text-decoration: none; }
 /* 표지 */
 .pg-cover { flex: 1; display: grid; grid-template-columns: 1.5fr 1fr; gap: 3.6cqw; align-items: center; }
 .pg-cover .img-slot img { object-fit: cover; }
+.pg-video video { display: block; width: 100%; border-radius: 12px; background: #000; }
+.pg-video a { display: none; position: relative; }
+@media print { .pg-video video { display: none; } .pg-video a { display: block; } }
+.pg-video span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 1.2cqw 2.4cqw; border-radius: 999px; background: rgba(0, 0, 0, 0.72); color: #fff; font-weight: 700; font-size: max(14px, 1.6cqw); white-space: nowrap; }
 .pg-badge {
   display: inline-block;
   margin-bottom: 1.2cqw;
@@ -442,6 +451,8 @@ a { color: inherit; text-decoration: none; }
 .pg-info dd { font-size: max(13px, 1.2cqw); font-weight: 700; word-break: keep-all; }
 .pg-role { margin-top: 1.4cqw; font-size: max(13px, 1.2cqw); line-height: 1.6; }
 .pg-role b { color: var(--accent); margin-right: 0.4em; }
+.pg-ai-note { padding: 0.8cqw 1.2cqw; border-radius: 10px; background: rgba(11, 135, 75, 0.08); }
+.pg-ai-note .tech-icon { display: inline-block; width: 1.2em; height: 1.2em; margin-right: 0.3em; vertical-align: -0.2em; }
 .pg-work li { display: flex; gap: 2cqw; align-items: center; }
 .pg-work .icon { font-size: max(24px, 4cqw); }
 .project-info { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--fg-dim); }
