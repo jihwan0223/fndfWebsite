@@ -335,6 +335,7 @@ const PROFILE = {
   history: [
     ['경력 · 학력', [
       { date: '재학 중', name: '경북소프트웨어마이스터고등학교', desc: '게임개발과' },
+      { date: '2026.12.10 ~ 12.23', name: '드림아이디어소프트 — 인턴십', desc: '게임 개발 · 2주' },
     ]],
     ['산학 프로젝트', [
       { date: '2026.11 ~ 진행 중', name: '핸드마인드 — 캡스톤 프로젝트', desc: '4인 팀 · 웹캠 손 인식 멀티플레이 그림 퀴즈 · 서버 · 네트워크 담당' },
@@ -694,18 +695,16 @@ function renderDeck(filter) {
       </section>`).join('');
 }
 
-// Cloudflare는 영상 구간 요청(Range)을 지원하지 않아 재생 바로 이동할 수 없음 → 영상을 통째로 받아 바꿔 끼움
-async function makeSeekable({ target: v }) {
-  if (v.tagName !== 'VIDEO' || v.dataset.full || (v.seekable.length && v.seekable.end(0) > 0)) return;
-  v.dataset.full = '1';
+// Cloudflare는 영상 구간 요청(Range)을 지원하지 않아 mp4 하나로는 재생 바로 이동할 수 없음
+// → videos/<이름>/ 에 나눠 둔 조각(HLS)으로 재생. 실패하면 mp4 그대로 재생
+document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.pg-video video').forEach(async (v) => {
+  const list = v.getAttribute('src').replace('.mp4', '/index.m3u8');
   try {
-    const res = await fetch(v.src);
-    if (!res.ok) throw new Error(res.status);
-    const url = URL.createObjectURL(await res.blob());
-    const { currentTime, paused } = v;
-    v.src = url;
-    v.currentTime = currentTime;
-    if (!paused) v.play();
-  } catch { delete v.dataset.full; }
-}
-['play', 'pointerover'].forEach((e) => document.addEventListener(e, makeSeekable, true));
+    const { default: Hls } = await import('https://cdn.jsdelivr.net/npm/hls.js@1.6.0/dist/hls.light.min.mjs');
+    if (Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(list);
+      hls.attachMedia(v);
+    } else if (v.canPlayType('application/vnd.apple.mpegurl')) v.src = list; // 아이폰
+  } catch (e) { console.warn('영상 조각 재생 실패, mp4로 재생', e); }
+}));
