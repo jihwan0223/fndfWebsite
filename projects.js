@@ -4,6 +4,22 @@
 
 // 새로고침하면 보던 자리 대신 맨 위에서 시작 (모든 페이지가 이 파일을 읽음)
 history.scrollRestoration = 'manual';
+
+// 기획 의도 쪽. refs: [게임, 비슷한 점, 다른 점], goals: [의도, 의도 설명, 구현, 구현 설명] 3개
+function planPage({ target, fun, refs, goals }) {
+  const y = (i) => 32 + i * 72;
+  return {
+    at: 'start', title: '기획 의도', label: '기획 의도',
+    cells: [
+      { type: 'table', rows: [['타깃 플레이어', '핵심 재미'], [target, fun]] },
+      { h: '참고 게임', type: 'table', rows: [['게임', '비슷한 점', '다른 점'], ...refs] },
+      { h: '의도 → 구현', type: 'flow', w: 1000, ht: 210,
+        nodes: Object.fromEntries(goals.flatMap(([a, b, c, d], i) => [[`a${i}`, [230, y(i), 400, 56, `${a}\n${b}`]], [`b${i}`, [750, y(i), 440, 56, `${c}\n${d}`, 'ok']]])),
+        edges: goals.map((_, i) => [`a${i}`, `b${i}`]) },
+    ],
+  };
+}
+
 const PROJECTS = [
   {
     id: 'catchmind',
@@ -61,6 +77,16 @@ const PROJECTS = [
       ],
     },
     pages: [
+      planPage({
+        target: '친구끼리 **음성으로 떠들며** 노는 2 ~ 10명',
+        fun: '손으로 그린 **서툰 그림**을 보고 웃으며 맞히기 · 먼저 맞히려는 **순위 경쟁**',
+        refs: [['캐치마인드', '제시어를 그리고 채팅으로 맞히는 규칙', '마우스 대신 **웹캠 손 인식**으로 그리기 · **음성 채팅**']],
+        goals: [
+          ['공정한 순위 경쟁', '먼저 맞힌 사람이 더 높은 점수', '정답 판정은 방장만', '동시 정답에도 순위 중복 없음'],
+          ['그리는 과정까지 보여 주기', '완성 전에 맞히는 재미', '획을 0.05초마다 묶어 전송', '그리는 즉시 모두의 화면에 표시'],
+          ['누가 나가도 이어지는 판', '여러 명이 함께하는 파티 게임', '방장 교체 복구 · 차례 건너뛰기', '남은 사람끼리 계속 진행'],
+        ],
+      }),
       {
         at: 'start', title: '전체 게임 흐름 (초록: 네트워크 구간)', label: '전체 게임 흐름',
         cells: [
@@ -83,25 +109,14 @@ const PROJECTS = [
         ],
       },
       {
-        at: 'arch', title: '서버 구조 선택 — 릴레이', label: '서버 구조 선택', cols: '1fr 1fr',
-        note: '**릴레이 선택** — 그림 전송은 출제자 1명 · 초당 최대 **20회**, 정답 판정은 채팅 수신 시에만 실행 · **매 틱 동기화 불필요**. FPS(10명 × 초당 60회 = **600회**, 가정)는 데디케이티드 적합',
+        at: 'arch', title: '서버 기술 선택 이유', label: '기술 선택 이유',
         cells: [
-          { type: 'panel', tag: 'RELAY', name: '릴레이 서버', fit: '저빈도 동기화 — 그림 퀴즈 · 턴제 · 파티', badge: '이 프로젝트',
-            arch: { w: 520, ht: 305,
-              nodes: {
-                a: [70, 55, 'user', '참가자', '요청'], b: [70, 225, 'user', '참가자', '요청'], cloud: [260, 130, 'cloud', 'Photon Cloud', '방 연결 · 중계'],
-                c: [450, 55, 'user', '참가자', '요청'], host: [450, 225, 'server', '방장', '진행 · 판정', true],
-              },
-              edges: [['a', 'cloud', '', { both: true }], ['b', 'cloud', '', { both: true }], ['c', 'cloud', '', { both: true }], ['host', 'cloud', '', { both: true }]] },
-            rows: [['shield', '판정 권한', '**방장**이 판정하고 결과를 전원에게 동기화'], ['sync', '동기화', '값이 **바뀔 때만** 전송'], ['key', '보안', '방장을 **신뢰**하는 전제'], ['coin', '비용', '**낮음** — 전용 서버가 필요 없음']] },
-          { type: 'panel', tag: 'DEDICATED', name: '데디케이티드 서버', fit: '고빈도 동기화 — FPS · 액션', hot: true,
-            arch: { w: 520, ht: 305,
-              nodes: {
-                users: [55, 140, 'users', '참가자', '입력만 전송'], nginx: [190, 50, 'globe', 'nginx', '로드 밸런싱'], api: [335, 50, 'game', '매칭 서버', '로그인 · 매칭'],
-                game: [335, 225, 'server', '게임 서버', '시뮬레이션 · 판정', true], db: [465, 140, 'data', 'DB', '계정 · 전적'],
-              },
-              edges: [['users', 'nginx', 'HTTP'], ['nginx', 'api'], ['api', 'db'], ['api', 'game', '방 배정', { dash: true }], ['users', 'game', 'UDP', { both: true }], ['game', 'db']] },
-            rows: [['shield', '판정 권한', '**서버**가 직접 시뮬레이션하고 판정'], ['sync', '동기화', '**매 틱** 전송'], ['key', '보안', '서버가 입력을 **검증**'], ['coin', '비용', '**높음** — 서버를 직접 운영']] },
+          { type: 'table', rows: [
+            ['기술', '필요한 기능', '선택 이유', '다른 방법과 차이'],
+            ['Photon Fusion (Shared)', '2 ~ 10명 방 · 상태 동기화', '서버를 직접 운영하지 않고 **방 목록 · 상태 동기화 · 방장 교체** 사용', '전용 서버는 **매 틱 판정하는 FPS**에 적합 — 그림 퀴즈는 전송이 **초당 최대 20번**이라 릴레이로 충분'],
+            ['[Networked] 상태 + RPC', '늦게 들어와도 같은 화면', '남아 있어야 하는 단계 · 점수는 **[Networked]**, 한 번만 알릴 정답 · 획은 **RPC**', '전부 RPC로 보내면 **늦게 들어온 사람**은 현재 단계 · 점수를 알 수 없음'],
+            ['Photon Voice', '방 안에서 음성 대화', '게임 방과 **같은 Photon**이라 입장할 때 **음성 방도 함께 연결**', '다른 음성 서비스는 **방 입장 · 퇴장을 따로** 맞춰야 함'],
+          ] },
         ],
       },
       {
@@ -159,124 +174,148 @@ const PROJECTS = [
     ],
   },
   {
-    id: 'writinggrandfather',
-    title: 'Writing Grandfather',
-    headline: '**Firebase**로 로그인 · 저장 · 랭킹을 만든 **모바일 글쓰기 연습** 게임',
-    tags: ['Unity', 'C#', 'Firebase Auth', 'Firestore', 'Cloud Functions', 'GitHub'],
-    github: 'https://github.com/WritingGrandfather/WritingGrandfather',
+    id: 'dungeondash',
+    title: 'Dungeon Dash',
+    headline: '**슬라임을 새총처럼 쏘아** 던전을 오르는 모바일 게임 — **실시간 1:1 대결** · 랭킹',
+    tags: ['Unity', 'C#', 'Firebase Auth', 'Firestore', 'WebRTC (P2P)', 'Plastic SCM'],
+    portrait: true,
     info: [
-      ['game', '장르', '글쓰기 연습'],
-      ['users', '인원', '팀 (6명)'],
-      ['phone', '플랫폼', '모바일 (Android)'],
-      ['calendar', '기간', '2026.07.12 ~ 07.14'],
-      ['flag', '구분', '교내 해커톤'],
+      ['game', '장르', '세로 로그라이크 플랫포머'],
+      ['users', '인원', '팀 (2명)'],
+      ['phone', '플랫폼', '모바일 · 웹'],
+      ['calendar', '기간', '2026.12.10 ~ 12.23'],
+      ['user', '대결', '1:1 실시간'],
       ['server', '서버', 'Firebase'],
     ],
-    role: '**Firebase 서버** — 로그인, 클라우드 저장, 랭킹, 보안 규칙, API 키 보호 프록시',
+    role: '**서버 · 네트워크** — 로그인, 매칭 · 방, 실시간 대결, 랭킹, 클라우드 저장, 보안 규칙',
     video: '',
+    flowTitle: '대결 흐름',
+    flow: [
+      { src: '01.png', caption: '매칭', desc: '**랜덤 매칭** 또는 **4자리 방 코드** · 유니티 앱과 웹이 **같은 대기열** 사용' },
+      { src: '02.png', caption: '실시간 대결', desc: '**같은 맵**에서 용암을 피해 오르기 · 상대 위치를 **초당 30번** 직접 수신' },
+      { src: '03.png', caption: '결과 확정', desc: '더 높이 오른 사람이 승리 · **서버에 저장된 결과**로 랭킹 점수 반영' },
+    ],
     work: {
       title: '서버 구현',
       items: [
-        ['user', '로그인', '**이메일 · 게스트** 로그인 · 앱을 다시 켜면 **자동 로그인**'],
-        ['data', '저장', '게스트는 **기기**에, 계정은 **Firestore**에 저장 — 기기를 바꿔도 **기록 유지**'],
-        ['shield', '보안 규칙', '로그인한 본인의 **uid 문서만** 쓰기 허용 · 순위표는 **누구나 읽기**'],
-        ['key', 'API 키 보호', '앱 대신 **Cloud Functions**가 호출 — 키는 **Secret Manager**에만 보관'],
+        ['door', '매칭 · 방', '랜덤 매칭 · 방 코드 — 입장을 **트랜잭션**으로 처리해 **한 방에 두 명까지만** 입장'],
+        ['send', '실시간 위치 전송', '두 기기를 **WebRTC로 직접 연결** · 연결이 안 되면 **Firestore로 자동 전환**'],
+        ['shield', '결과 · 기록 검증', '**보안 규칙**이 두 사람의 높이 · 탈락을 확인 — 맞지 않는 결과는 **저장 거부**'],
+        ['data', '클라우드 저장', '저장마다 **버전 번호** 부여 — 다른 기기가 먼저 저장했으면 **덮어쓰기 차단**'],
       ],
     },
     arch: {
-      zones: [[0, 0, 430, 455, '앱 (Unity)'], [500, 0, 250, 455, 'Firebase', true], [820, 0, 180, 455, '외부 API']],
+      zones: [[0, 20, 250, 380, '플레이어 1 (유니티 · 웹)'], [345, 20, 310, 380, 'Firebase', true], [750, 20, 250, 380, '플레이어 2 (유니티 · 웹)']],
       nodes: {
-        login: [95, 80, 'user', '로그인 화면', 'LoginController', true],
-        auth: [330, 80, 'user', '계정 관리', 'AuthManager', true],
-        local: [95, 225, 'phone', '기기 파일', '게스트 기록'],
-        save: [330, 225, 'trophy', '저장 · 랭킹', 'SaveManager · RankingManager', true],
-        ai: [330, 370, 'ai', 'AI 피드백 요청', 'OpenAIHandwritingEvaluator', true],
-        fauth: [625, 80, 'shield', 'Firebase Auth', '이메일 · 게스트'],
-        store: [625, 225, 'data', 'Firestore', '기록 · 순위 · 보안 규칙', true],
-        fn: [625, 370, 'key', 'Cloud Functions', 'OpenAI 키 보관', true],
-        openai: [910, 370, 'cloud', 'OpenAI', ''],
+        g1: [125, 110, 'game', '대결 진행', 'Game.Duel', true], n1: [125, 295, 'send', '통신', 'DuelNet', true],
+        auth: [500, 110, 'user', 'Firebase Auth', '게스트 · 구글 · 이메일'], store: [500, 295, 'data', 'Firestore', '방 · 결과 · 랭킹 · 보안 규칙', true],
+        g2: [875, 110, 'game', '대결 진행', 'Game.Duel', true], n2: [875, 295, 'send', '통신', 'DuelNet', true],
       },
       edges: [
-        ['login', 'auth'], ['auth', 'fauth', '로그인', { both: true }],
-        ['save', 'local', '게스트', { both: true }], ['save', 'store', '읽기 · 쓰기', { both: true }],
-        ['ai', 'fn', '요청', { both: true, dash: true }], ['fn', 'openai', '키 붙여 전달', { both: true, dash: true }],
+        ['g1', 'auth', '로그인'], ['g2', 'auth', '로그인'], ['g1', 'n1'], ['g2', 'n2'],
+        ['n1', 'store', '방 · 결과', { both: true }], ['n2', 'store', '방 · 결과', { both: true }],
+        ['n1', 'n2', 'WebRTC 직접 연결 — 위치 초당 30번', { both: true, arc: 430 }],
       ],
-      extra: '점선 = AI 피드백 경로. 구현했지만 **현재 빌드에서는 미사용**',
+      extra: '연결 정보(SDP)도 **Firestore 방 문서**로 교환 · 전용 게임 서버 없음',
       points: [
-        ['저장 위치를 한 곳에서 결정', '화면은 **저장만 요청**, 기기 · 클라우드는 **SaveManager가 선택**'],
-        ['권한은 서버 규칙으로', '앱을 고쳐도 **남의 기록은 수정 불가**'],
-        ['키는 서버에만', '앱이 유출돼도 **OpenAI 키는 안전**'],
+        ['위치는 직접, 결과는 서버', '늦으면 버려도 되는 위치는 **P2P**, 꼭 남아야 하는 방 · 결과는 **Firestore**'],
+        ['맵은 전송하지 않음', '방에 저장된 **시드**로 두 기기가 **똑같은 맵**을 각자 생성'],
+        ['유니티 · 웹 같은 서버', '같은 문서 구조를 사용해 **앱과 웹이 함께 매칭**'],
       ],
     },
     pages: [
+      planPage({
+        target: '짧은 틈에 한 판씩 즐기는 **모바일 유저**',
+        fun: '당기는 동안 시간이 느려져 조준은 여유롭지만 **게이지는 한정** — 한 번에 세게 갈지, 나눠 갈지 **매번 판단**',
+        refs: [
+          ['Doodle Jump', '세로로 끝없이 오르는 구조', '자동 점프 대신 **직접 당겨서 발사**'],
+          ['Downwell', '짧은 한 판 · 긴장감', '내려가는 대신 **위로 오르기** · 실시간 대결'],
+        ],
+        goals: [
+          ['친구와 바로 겨루기', '한 판이 짧은 1:1 승부', '랜덤 매칭 · 4자리 방 코드', '같은 시드 = 같은 맵에서 대결'],
+          ['매일 다시 접속하기', '하루 한 번 새로운 목표', '일일 던전', '전원 같은 맵 · 하루 3번 · 그날의 순위'],
+          ['실력이 보이는 목표', '이길수록 올라가는 등급', '랭킹전 시즌 · 티어', '월 단위 시즌 · 점수 차이에 따른 증감'],
+        ],
+      }),
       {
         at: 'start', title: '전체 게임 흐름 (초록: 서버 구간)', label: '전체 게임 흐름',
         cells: [
-          { type: 'flow', w: 1000, ht: 230,
+          { type: 'flow', w: 1000, ht: 215,
             nodes: {
-              start: [70, 60, 120, 58, '앱 시작'], auto: [255, 60, 160, 58, '① 자동 로그인\n로그인 기록 복원', 'ok'], lobby: [470, 60, 150, 58, '로비\n모드 선택'],
-              game: [690, 60, 160, 58, '게임 플레이\n도전 · 정밀 쓰기'], save: [900, 60, 160, 58, '③ 점수 저장\n기기 / Firestore', 'ok'],
-              login: [255, 190, 160, 58, '② 로그인\n이메일 · 게스트', 'ok'], rank: [900, 190, 160, 58, '④ 랭킹\n상위 100명', 'ok'],
+              login: [85, 85, 140, 62, '① 로그인\n게스트 · 구글 · 이메일', 'ok'], lobby: [265, 85, 120, 62, '로비\n모드 선택'], match: [445, 85, 140, 62, '② 매칭\n랜덤 · 방 코드', 'ok'],
+              duel: [630, 85, 140, 62, '③ 실시간 대결\n위치 전송', 'ok'], result: [805, 85, 120, 62, '④ 결과 확정\n규칙 검사', 'ok'], rank: [935, 85, 100, 62, '⑤ 랭킹\n시즌 점수', 'ok'],
+              daily: [445, 175, 140, 54, '일일 던전\n혼자 도전', 'ok'],
             },
-            edges: [['start', 'auto'], ['auto', 'lobby', '기록 있음'], ['auto', 'login', '없음'], ['login', 'lobby', '', { a: 'r', b: 'b' }], ['lobby', 'game'], ['game', 'save', '도전 종료'], ['save', 'rank']] },
+            edges: [['login', 'lobby'], ['lobby', 'match'], ['match', 'duel'], ['duel', 'result'], ['result', 'rank'], ['result', 'match', '재대결', { a: 't', b: 't', via: 22 }],
+              ['lobby', 'daily', '', { a: 'b', b: 'l' }], ['daily', 'rank', '그날의 순위', { a: 'r', b: 'b' }]] },
           { h: '서버 구간 구현', type: 'table', rows: [
             ['구간', '구현'],
-            ['① 자동 로그인', 'Firebase Auth **로그인 기록 복원** · 초기화 느린 기기 **최대 20초 대기**'],
-            ['② 로그인', '**이메일 · 게스트** 로그인 · Firebase 없이도 게스트는 **기기 저장**'],
-            ['③ 점수 저장', '게스트는 **기기 파일**, 계정은 **Firestore** · 보안 규칙으로 **본인 문서만** 쓰기'],
-            ['④ 랭킹', '기존 점수보다 **높을 때만 갱신** · **상위 100명** 조회'],
+            ['① 로그인', '게스트로 바로 시작 · 계정 연결 시 **기기 · 계정 저장 중 선택**'],
+            ['② 매칭', '4초마다 열린 방 검색 · **트랜잭션**으로 입장 · 방장이 10초마다 **대기 중 표시 갱신**'],
+            ['③ 실시간 대결', '위치는 **WebRTC 직접 연결** · **6초간 소식이 없으면** 나간 것으로 처리'],
+            ['④ 결과 확정', '보안 규칙 통과 시 **한 번만 저장** · 서버 응답이 없으면 **점수 변동 없음**'],
+            ['⑤ 랭킹', '시즌 · 날짜별 순위 분리 · 일일 기록은 **시작 후 오를 수 있는 높이까지만** 허용'],
           ] },
         ],
       },
       {
-        at: 'arch', title: '핵심 로직 — 저장 · API 키 보호', label: '핵심 로직 1',
+        at: 'arch', title: '서버 기술 선택 이유', label: '기술 선택 이유',
         cells: [
-          { h: '저장 — 로그인 종류별 저장 위치 분리 · 서버 권한 검사', type: 'flow', w: 1000, ht: 215,
-            nodes: {
-              req: [75, 60, 130, 58, '저장 요청'], q: [290, 60, 190, 104, '실제 계정으로\n로그인했나?', 'ask'], rule: [570, 60, 190, 104, '내 uid의\n문서인가?', 'ask'],
-              store: [870, 60, 200, 58, 'Firestore 저장\n기기를 바꿔도 유지', 'ok'], local: [290, 182, 190, 54, '기기 파일에 저장\n게스트'], deny: [570, 182, 150, 54, '거부', 'no'],
-            },
-            edges: [['req', 'q'], ['q', 'rule', '예'], ['rule', 'store', '예'], ['q', 'local', '아니오'], ['rule', 'deny', '아니오']],
-          },
-          { h: 'API 키 보호 — 앱에 OpenAI 키 없음', type: 'flow', w: 1000, ht: 215,
-            nodes: {
-              app: [85, 70, 150, 58, '앱\n요청만 보냄'], fn: [315, 70, 170, 58, 'Cloud Functions\n프록시', 'ok'], q: [560, 70, 180, 100, '프록시 암호가\n맞나?', 'ask'],
-              openai: [870, 70, 200, 58, 'OpenAI\n서버가 키를 붙여 전달', 'ok'], deny: [560, 186, 150, 50, '401 거부', 'no'],
-            },
-            edges: [['app', 'fn'], ['fn', 'q'], ['q', 'openai', '예'], ['q', 'deny', '아니오'], ['openai', 'app', '응답', { a: 't', b: 't', via: 8 }]],
-          },
+          { type: 'table', rows: [
+            ['기술', '필요한 기능', '선택 이유', '다른 방법과 차이'],
+            ['Firebase Auth · Firestore', '로그인 · 매칭 · 랭킹 · 저장', '서버를 직접 운영하지 않고 **로그인 · DB · 실시간 수신**을 한 번에 사용 · **유니티와 웹**이 같은 데이터 공유', 'API 서버와 DB를 직접 만들면 **서버 운영 · 인증 구현**까지 필요 — 2명이 짧은 기간에 만들기엔 부담'],
+            ['WebRTC (P2P)', '상대 위치를 초당 30번 전송', '두 기기가 직접 주고받아 **서버를 거치는 지연 없음** · 늦은 위치는 버리는 설정 가능', 'Firestore는 **쓰기 횟수마다 과금** — 위치까지 보내면 전송 횟수를 **초당 3번**으로 줄여야 함'],
+            ['Firestore 보안 규칙', '조작된 결과 · 기록 차단', '저장 직전에 **Firebase 서버가 검사** · 앱을 고쳐도 규칙은 그대로 적용', 'Cloud Functions는 복잡한 검증이 가능하지만 **서버 코드 배포 · 유료 요금제** 필요'],
+          ] },
         ],
       },
       {
-        at: 'arch', title: '핵심 로직 — 랭킹 · 보안 규칙', label: '핵심 로직 2',
+        at: 'arch', title: '핵심 로직 — 매칭 · 결과 확정', label: '핵심 로직 1',
         cells: [
-          { h: '랭킹 — 최고 점수만 저장', type: 'flow', w: 1000, ht: 215,
+          { h: '랜덤 매칭 — 동시 입장 차단', type: 'flow', w: 1000, ht: 215,
             nodes: {
-              end: [75, 60, 130, 58, '게임 종료\n점수 제출'], get: [280, 60, 160, 58, '기존 점수 조회\nFirestore'], q: [510, 60, 180, 104, '기존보다\n높은가?', 'ask'],
-              set: [730, 60, 130, 58, '점수 갱신', 'ok'], top: [920, 60, 150, 58, '순위표\n상위 100명 조회'], keep: [510, 182, 150, 54, '기존 점수 유지', 'no'],
+              find: [75, 60, 130, 58, '열린 방 검색\nFirestore'], q: [270, 60, 160, 96, '대기 중인\n방 있나?', 'ask'], tx: [480, 60, 170, 58, '입장 트랜잭션\n빈자리 다시 확인', 'ok'],
+              q2: [690, 60, 160, 96, '아직\n비어 있나?', 'ask'], play: [905, 60, 150, 58, '대결 시작\n같은 시드로 맵 생성', 'ok'], host: [270, 180, 200, 50, '방 만들고 대기', 'no'], next: [690, 180, 170, 50, '다른 방 검색', 'no'],
             },
-            edges: [['end', 'get'], ['get', 'q'], ['q', 'set', '예'], ['set', 'top'], ['q', 'keep', '아니오']],
-          },
-          { h: 'Firestore 보안 규칙', type: 'table', rows: [['', '읽기', '쓰기'], ['개인 기록', '본인만', '본인만'], ['순위표', '누구나', '본인 문서만']] },
+            edges: [['find', 'q'], ['q', 'tx', '예'], ['tx', 'q2'], ['q2', 'play', '예'], ['q', 'host', '아니오'], ['q2', 'next', '아니오'], ['host', 'find', '4초마다 재검색', { a: 'l', b: 'b' }]] },
+          { h: '결과 확정 — 보안 규칙 검사', type: 'flow', w: 1000, ht: 195,
+            nodes: {
+              end: [85, 60, 150, 58, '승부 결정\n각자 높이 · 탈락 저장'], ask: [285, 60, 150, 58, '결과 저장 요청\n트랜잭션'], q: [500, 60, 190, 104, '두 사람 기록과\n맞는 결과인가?', 'ask'],
+              ok: [735, 60, 160, 58, '한 번만 저장\n이후 수정 불가', 'ok'], both: [920, 60, 130, 58, '양쪽 화면\n같은 결과', 'ok'], no: [500, 168, 150, 46, '저장 거부', 'no'],
+            },
+            edges: [['end', 'ask'], ['ask', 'q'], ['q', 'ok', '예'], ['ok', 'both'], ['q', 'no', '아니오']] },
+        ],
+      },
+      {
+        at: 'arch', title: '핵심 로직 — 실시간 위치 전송', label: '핵심 로직 2', cols: '1fr 1fr',
+        cells: [
+          { h: '위치 전송', span: true, type: 'flow', w: 1000, ht: 185,
+            nodes: {
+              pos: [80, 60, 140, 58, '내 위치 · 속도\n보낸 시각 포함'], q: [285, 60, 170, 100, '직접\n연결됐나?', 'ask'], p2p: [505, 60, 170, 58, 'WebRTC 데이터 채널\n초당 30번', 'ok'],
+              late: [715, 60, 160, 58, '늦은 패킷 버림\n보낸 시각 비교', 'ok'], draw: [915, 60, 150, 58, '상대 슬라임 표시\n두 위치 사이 보간'], fs: [505, 152, 170, 50, 'Firestore\n초당 3번', 'no'],
+            },
+            edges: [['pos', 'q'], ['q', 'p2p', '예'], ['p2p', 'late'], ['late', 'draw'], ['q', 'fs', '아니오', { a: 'b', b: 'l' }], ['fs', 'late', '', { a: 'r', b: 'b' }]] },
+          { h: '1초당 위치 전송', type: 'bars', items: [['Firestore만', 3, '3번'], ['직접 연결 (적용)', 30, '30번', true]], note: '순서 보장 · 재전송을 꺼서 **늦은 패킷이 뒤를 막지 않음**' },
+          { h: '1초당 Firestore 쓰기 (1인)', type: 'bars', items: [['Firestore만', 3, '3번'], ['직접 연결 (적용)', 1, '1번', true]], note: '직접 연결 중에는 **백업용 1번만** 저장 · 코드 설정값 기준' },
         ],
       },
     ],
     troubles: [
       {
-        title: '빌드에 OpenAI 키가 포함되는 문제',
-        problem: '앱에서 **AI 피드백을 받아오게** 구현하려 했지만, 앱 파일 안에 **실제 API 키**가 들어감',
-        cause: '앱이 키를 들고 **OpenAI를 직접 호출**',
-        solution: '**Cloud Functions 프록시** · 키는 **Secret Manager에만**',
-        result: '앱이 유출돼도 **키 안전**',
-        img: 'trouble-2.svg',
+        title: '상대 움직임이 뚝뚝 끊겨 보이는 문제',
+        problem: '상대 슬라임이 **부드럽게 움직이게** 구현하려 했지만, 네트워크가 불안정하면 **위치가 튐**',
+        cause: '정보가 올 때마다 **그 위치로 바로 맞춤** — 늦거나 몰려 오면 그대로 튐',
+        solution: '상대를 **약 0.1초 늦게** 그리고, 받은 두 위치 사이를 **게임 물리로 보간** · 지연은 네트워크에 맞춰 자동 조절',
+        result: '불안정한 와이파이 조건에서 10초당 튐 **29.4번 → 1.1번** (네트워크를 흉내 낸 측정)',
+        img: 'trouble-1.svg',
       },
       {
-        title: '켤 때마다 다시 로그인해야 하는 문제',
-        problem: '한 번 로그인하면 **자동 로그인**되게 구현하려 했지만, 앱을 껐다 켜면 **매번 로그인 화면**',
-        cause: 'Firebase 초기화가 오래 걸리는데 **5초만 대기**',
-        solution: '대기 시간 **20초**로 늘림',
-        result: '다시 켜도 **바로 로비**',
-        img: 'trouble-3.svg',
+        title: '두 사람의 용암 높이가 달라지는 문제',
+        problem: '두 화면에서 **용암이 똑같이 차오르게** 구현하려 했지만, 한쪽만 **용암이 느리게** 올라옴',
+        cause: '용암이 **게임 시간**으로 움직임 — 조준 중 슬로모션이 걸린 쪽만 느려짐',
+        solution: '용암을 **실제 시간**으로 계산 · 속도는 **둘 중 더 높은 기록**처럼 양쪽이 아는 값만 사용',
+        result: '한쪽이 조준 중이어도 **같은 속도**로 상승',
+        img: 'trouble-2.svg',
       },
     ],
   },
@@ -284,7 +323,6 @@ const PROJECTS = [
     id: 'breakthewaxworld',
     title: 'Break The Wax World',
     headline: '왁스로 뒤덮인 오브젝트를 **부수며 성장**하는 **도파민 클리커** 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
-    intent: '깨지는 소리와 연출이 핵심인 왁뿌 숏폼 유행을, 달걀부터 지구까지 직접 부수는 클리커로.',
     tags: ['Unity', 'C#', 'Feel', 'Claude Code', 'Unity MCP'],
     github: 'https://github.com/jihwan0223/BreakTheWaxWorrld',
     // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
@@ -348,6 +386,18 @@ const PROJECTS = [
       ],
     },
     pages: [
+      planPage({
+        target: '짧게 켜서 **부수는 맛**을 즐기는 클리커 유저',
+        fun: '왁스가 **깨지는 손맛** · 달걀에서 지구까지 **점점 커지는 파괴 규모**',
+        refs: [
+          ['Space Rock Breaker', '재화로 노드를 찍어 강해지는 **업그레이드 트리 구조**', '우주 암석 대신 **왁스로 뒤덮인 물건** 부수기'],
+        ],
+        goals: [
+          ['때리는 손맛', '왁스 깨기 숏폼의 재미를 게임으로', '때린 자리에서 뻗는 균열', '때릴 때마다 다른 모양'],
+          ['모으는 재미', '부순 만큼 눈에 보이는 보상', '바닥에 쏟아지는 파편', '커서로 줍거나 빗자루로 자동 수집'],
+          ['계속할 다음 목표', '더 크고 단단한 대상', '업그레이드 트리 · 보스 · 환생', '맵 5종을 차례로 해금'],
+        ],
+      }),
       {
         at: 'flow', title: '게임 구조', cols: '1fr 1.25fr',
         cells: [
@@ -623,15 +673,7 @@ function barsHtml({ items, vertical, log }) {
 const tableHtml = ({ rows, extra }) => `<table class="v-table">${rows.map((r, i) => `<tr>${r.map((c, j) => (i && j ? `<td>${em(c)}</td>` : `<th>${em(c)}</th>`)).join('')}</tr>`).join('')}</table>` +
   (extra ? `<h3>${extra.h}</h3>${VIS[extra.type](extra)}` : '');
 
-// 구조 카드: 이름 · 그림 · 특징 줄 [아이콘, 이름, 설명]
-const panelHtml = ({ tag, name, fit, badge, hot, arch, rows }) => `
-  <div class="v-panel${hot ? ' hot' : ''}">
-    <header><span>${tag}</span>${badge ? `<em>${badge}</em>` : ''}<b>${name}</b><p>${fit}</p></header>
-    ${archSvg(arch)}
-    <dl>${rows.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${em(v)}</dd></div>`).join('')}</dl>
-  </div>`;
-
-const VIS = { flow: flowSvg, line: lineSvg, bars: barsHtml, table: tableHtml, panel: panelHtml };
+const VIS = { flow: flowSvg, line: lineSvg, bars: barsHtml, table: tableHtml };
 
 // ===== PDF식 페이지 (한 장에 블록 최대 3개) =====
 // 구성: 소개 1장 + 프로젝트마다 [표지, 플레이 흐름, 개발 내용, 아키텍처, 핵심 로직, 트러블슈팅]
@@ -695,7 +737,6 @@ function buildDeck() {
             ${p.award ? `<p class="pg-badge">★ ${p.award}</p>` : ''}
             <h1 class="pg-title">${p.title}</h1>
             <p class="pg-headline">${em(p.headline)}</p>
-            ${p.intent ? `<p class="pg-intent"><b>기획 의도</b> ${p.intent}</p>` : ''}
             ${tagList(p.tags)}
             <dl class="pg-info">${p.info.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
             <p class="pg-role"><b>맡은 일</b> ${em(p.role)}</p>
@@ -798,3 +839,19 @@ function renderDeck(filter) {
         <div class="pg-body">${pg.body}</div>
       </section>`).join('');
 }
+
+// Cloudflare는 영상 구간 요청(Range)을 지원하지 않아 재생 바로 이동할 수 없음 → 영상을 통째로 받아 바꿔 끼움
+async function makeSeekable({ target: v }) {
+  if (v.tagName !== 'VIDEO' || v.dataset.full || (v.seekable.length && v.seekable.end(0) > 0)) return;
+  v.dataset.full = '1';
+  try {
+    const res = await fetch(v.src);
+    if (!res.ok) throw new Error(res.status);
+    const url = URL.createObjectURL(await res.blob());
+    const { currentTime, paused } = v;
+    v.src = url;
+    v.currentTime = currentTime;
+    if (!paused) v.play();
+  } catch { delete v.dataset.full; }
+}
+['play', 'pointerover'].forEach((e) => document.addEventListener(e, makeSeekable, true));
