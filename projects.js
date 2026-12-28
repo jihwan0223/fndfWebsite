@@ -157,36 +157,52 @@ const PROJECTS = [
     troubles: [
       {
         title: '방장이 나가면 판이 끊기는 문제',
-        problem: '방장이 나가도 **판이 이어지게** 구현하려 했지만, 그림을 그리던 중에 방장이 나가면 시간이 남아 있어도 **그 판이 바로 끝남**',
-        cause: '방장 자리는 Photon이 다른 사람에게 넘겨주지만, 제시어 · 맞힌 순서 · 획 기록은 **옛 방장 컴퓨터의 변수에만** 있었음. 새 방장은 제시어를 몰라 **판을 끝내는 코드**가 실행됨',
-        plan: [
-          '**맞힌 순서** — 채팅으로 모두 아는 값이라 전원에게 동기화',
-          '**획 기록** — 이미 모두에게 전송되는 값이라 각자 보관',
-          '**제시어** — 전원에게 보내면 정답이 새므로, 답을 아는 출제자에게만 다시 받기',
-        ],
-        solution: [
-          '맞힌 순서를 **[Networked] 상태**로 변경, 획은 받은 사람 모두 기록',
-          '새 방장에게 제시어가 없으면 출제자에게 **RPC로 한 번 요청**하고 3초 대기',
-          '응답은 **보낸 사람이 출제자일 때만** 반영, 3초 안에 못 받으면 이번 판만 종료',
+        // cuts: 글 대신 4컷 그림으로 설명 [종류(st-*), 이름, 그림 밑 한 줄, 그림]. 마지막 컷은 넓게
+        cuts: [
+          ['problem', '문제', '그리던 중 방장이 나가면 **시간이 남아도 판이 끝남**', () => vSvg(300, 150, '방장이 나가면 판이 끝남',
+            vMark('user', 50, 58, '방장', 'off') + vMark('exit', 118, 58, '나감', 'off') + vArrow('M146 58H172') +
+            vBox(232, 58, 112, 92, '판 종료\n시간은 남음', 'no') + vX(284, 16))],
+          ['cause', '원인', '판 기록이 **옛 방장 컴퓨터에만** 있었음', () => vSvg(300, 150, '기록이 옛 방장에게만 있음',
+            `<text class="v-name" x="72" y="16">옛 방장</text><text class="v-name" x="228" y="16">새 방장</text>` +
+            ['제시어', '맞힌 순서', '획 기록'].map((t, i) => vBox(72, 44 + i * 38, 112, 30, t) + vBox(228, 44 + i * 38, 112, 30, '없음', 'no')).join('') +
+            vArrow('M132 82H166') + vX(149, 82))],
+          ['plan', '계획', '정답이 새지 않게 **기록마다 다르게** 넘김', () => vSvg(300, 150, '기록마다 넘기는 방법',
+            [['맞힌 순서', '모두에게 동기화'], ['획 기록', '받은 사람이 각자 보관'], ['제시어', '출제자에게만 다시 받기']].map(([t, d], i) =>
+              vBox(50, 28 + i * 46, 92, 34, t) + vArrow(`M100 ${28 + i * 46}H128`) + vBox(216, 28 + i * 46, 164, 34, d, 'ok')).join(''))],
+          ['solution', '해결', '출제자가 보낸 응답만 인정 · **3초 안에 못 받으면** 이번 판만 종료', () => vSvg(1000, 176, '방장이 나간 뒤 제시어를 다시 받는 순서',
+            `<rect class="v-band" x="90" y="6" width="170" height="164" rx="8"/><rect class="v-band ok" x="820" y="62" width="170" height="108" rx="8"/>` +
+            ['옛 방장', '새 방장', '출제자'].map((t, i) => `<text class="v-name v-lane" x="76" y="${35 + i * 58}">${t}</text><path class="v-grid" d="M90 ${30 + i * 58}H${i ? 990 : 300}"/>`).join('') +
+            vNote(175, 59, '그리는 중') + vNote(905, 117, '판이 그대로 이어짐', 'v-good') +
+            vX(300, 30) + `<text class="v-sub v-left" x="318" y="35">나감</text>` + vArrow('M300 44V88H342') +
+            vBox(450, 88, 208, 50, '방장 이어받음\n맞힌 순서 · 획 기록은 이미 있음', 'ok') +
+            vArrow('M620 92V138') + `<text class="v-label v-left" x="630" y="121">제시어 요청</text>` +
+            vArrow('M750 140V94') + `<text class="v-label v-left" x="760" y="121">응답</text>` +
+            `<path class="v-line" d="M620 74V62H750V74"/><text class="v-label" x="685" y="66">최대 3초 대기</text>`)],
         ],
         result: '방장이 나가도 그리던 판이 이어짐 · 늦게 들어온 사람도 새 방장에게 그림 기록을 받음',
-        img: 'trouble-1.svg',
       },
       {
         title: '사라진 방에 들어가면 빈 방이 생기는 문제',
-        problem: '목록에서 **고른 방에만 입장**하게 구현하려 했지만, 누르는 사이 방이 닫히면 **같은 이름의 빈 방**에 혼자 들어감',
-        cause: 'Shared 모드는 그 이름의 방이 없으면 **새로 만들고 입장 성공으로 처리**함. 오류가 나지 않아 입장 결과만으로는 구분할 수 없음',
-        plan: [
-          '입장한 뒤에 **원래 있던 방인지** 구분할 기준 찾기',
-          '있던 방이면 방장은 **먼저 들어온 사람**, 내가 방장이면 **방금 새로 생긴 방**',
-        ],
-        solution: [
-          '**목록에서 들어갈 때만** 검사 — 직접 만든 방은 내가 방장인 것이 정상',
-          '입장 직후 내가 방장이면 **연결을 끊고 로비에 다시 접속**',
-          '로비에 “방이 없어졌어요” 안내',
+        cuts: [
+          ['problem', '문제', '누르는 사이 방이 닫히면 **빈 방에 혼자** 들어감', () => vSvg(300, 150, '닫힌 방을 누르면 빈 방에 들어감',
+            vMark('door', 42, 58, '고른 방', 'off') + vX(62, 38) + vArrow('M72 58H102') +
+            `<rect class="v-room" x="112" y="14" width="176" height="100" rx="10"/>` + vMark('user', 200, 50, '나 혼자') +
+            `<text class="v-sub" x="200" y="136">같은 이름의 빈 방</text>`)],
+          ['cause', '원인', '방이 없으면 **새로 만들고 성공**으로 처리', () => vSvg(300, 150, '방이 없어도 입장 성공으로 처리됨',
+            vBox(46, 40, 84, 38, '방 있음') + vBox(46, 110, 84, 38, '방 없음', 'no') + vArrow('M92 40H112') + vArrow('M92 110H112') +
+            vBox(158, 40, 80, 38, '입장') + vBox(158, 110, 80, 38, '새로 만듦', 'no') + vArrow('M200 42L215 57') + vArrow('M200 108L215 93') +
+            vBox(258, 75, 72, 50, '성공\n오류 없음'))],
+          ['plan', '계획', '**방장이 누구인지**로 새 방인지 구분', () => vSvg(300, 150, '방장이 누구인지로 구분',
+            vMark('users', 40, 34, '') + vBox(120, 34, 92, 36, '남이 방장') + vArrow('M170 34H192') + vBox(246, 34, 96, 44, '있던 방\n정상 입장', 'ok') +
+            vMark('user', 40, 108, '') + vBox(120, 108, 92, 36, '내가 방장') + vArrow('M170 108H192') + vBox(246, 108, 96, 44, '새로 생긴 방\n잘못 들어옴', 'no'))],
+          ['solution', '해결', '**목록에서 들어갈 때만** 검사 · 직접 만든 방은 내가 방장인 것이 정상', () => flowSvg({ h: '입장 직후 방장인지 확인하는 순서', w: 1000, ht: 176,
+            nodes: {
+              pick: [80, 88, 140, 56, '방 선택\n로비 목록'], join: [260, 88, 120, 56, '입장'], q: [450, 88, 170, 80, '내가\n방장인가?', 'ask'],
+              play: [700, 34, 210, 52, '그대로 입장\n원래 있던 방', 'ok'], out: [700, 142, 210, 52, '연결 끊고 로비로\n새로 생긴 빈 방', 'ok'], msg: [905, 142, 150, 52, '안내\n“방이 없어졌어요”'],
+            },
+            edges: [['pick', 'join'], ['join', 'q'], ['q', 'play', '아니오', { a: 't', b: 'l' }], ['q', 'out', '예', { a: 'b', b: 'l' }], ['out', 'msg']] })],
         ],
         result: '빈 방에 혼자 남지 않고 로비에서 다른 방을 고를 수 있음',
-        img: 'trouble-2.svg',
       },
     ],
   },
@@ -322,19 +338,25 @@ const PROJECTS = [
     troubles: [
       {
         title: '바닥이 꽉 차도 파편이 계속 생기는 문제',
-        problem: '부술 때마다 **파편이 쏟아지게** 구현하려 했지만, 바닥이 꽉 찬 뒤에도 부술 때마다 **실제 파편이 최대 50개씩** 더 생김',
-        cause: '넘친 파편을 **가장 오래된 파편과 교체**하는 방식이었음. 새 파편이 떨어지는 동안 둘 다 남아 **상한을 넘고**, 교체할 파편도 하나마다 목록에서 다시 찾음',
-        plan: [
-          '파편의 역할을 **눈에 보이는 연출**과 **줍는 재화**로 나누기',
-          '실제 오브젝트는 상한까지만 만들고, 넘친 만큼은 **연출만** 보여 주기',
-        ],
-        solution: [
-          '바닥에 **남은 자리만큼만** 풀에서 꺼내 실제 파편으로 사용',
-          '넘친 파편은 줍기 판정이 없는 **파티클**로 표시',
-          '보상은 실제 파편에 나눠 담고, 자리가 없으면 **바닥 파편들에 나눠 더함**',
+        cuts: [
+          ['problem', '문제', '바닥이 꽉 차도 **실제 파편이 최대 50개씩** 더 생김', () => vSvg(300, 150, '꽉 찬 바닥에 파편이 더 생김',
+            vShards(60, 22, 12, 2, 'over', 16, 18) + vArrow('M150 56V80') + `<text class="v-name v-left" x="164" y="73">+50</text>` +
+            vFloor(24, 88, 252) + vShards(34, 98, 18, 3) + `<text class="v-sub" x="150" y="147">바닥 (상한까지 꽉 참)</text>`)],
+          ['cause', '원인', '교체하는 동안 **새 파편 · 옛 파편이 둘 다** 남음', () => vSvg(300, 150, '교체 중에는 두 파편이 함께 남음',
+            vBox(76, 36, 124, 50, '새 파편\n떨어지는 중') + `<text class="v-name" x="150" y="42">+</text>` + vBox(224, 36, 124, 50, '가장 오래된 파편\n아직 바닥에') +
+            vArrow('M76 66V92') + vArrow('M224 66V92') + vBox(150, 118, 272, 40, '상한보다 많아짐', 'no') + vX(286, 98))],
+          ['plan', '계획', '파편의 역할을 **둘로 나눔**', () => vSvg(300, 150, '파편의 역할을 둘로 나눔',
+            [['줍는 재화', '실제 파편\n상한까지만'], ['보이는 연출', '파티클\n넘친 만큼']].map(([t, d], i) =>
+              vBox(58, 38 + i * 70, 104, 40, t) + vArrow(`M114 ${38 + i * 70}H144`) + vBox(222, 38 + i * 70, 144, 50, d, 'ok')).join(''))],
+          ['solution', '해결', '**남은 자리만큼만** 실제 파편 · 넘친 만큼은 파티클 · 보상은 줄지 않음', () => `<div class="cut-row">` + vSvg(660, 176, '바닥 자리에 따라 나뉘는 파편 처리',
+            `<text class="v-name" x="155" y="16">자리가 있을 때</text><text class="v-name" x="505" y="16">자리가 없을 때</text>` +
+            vShards(110, 32, 6, 2, '', 16, 16) + vArrow('M155 66V100') + `<text class="v-label v-left" x="166" y="88">풀에서 꺼낸 실제 파편</text>` +
+            vFloor(10, 108, 290) + vShards(20, 118, 12, 3) + `<text class="v-sub" x="155" y="170">보상을 나눠 담음</text>` +
+            vShards(460, 32, 6, 2, 'fx', 16, 16) + `<text class="v-label" x="505" y="88">파티클 (줍기 없음)</text>` +
+            vFloor(360, 108, 290) + vShards(370, 118, 21, 3) + `<text class="v-sub" x="505" y="170">보상은 바닥 파편에 나눠 더함</text>`) +
+            imgSlot('breakthewaxworld', 'trouble-1.png', '파편이 쏟아지는 실제 게임 화면') + '</div>'],
         ],
         result: '실제 파편 수가 상한(기본 400개)을 넘지 않음 · 쏟아지는 연출과 재화는 그대로',
-        img: 'trouble-1.png',
       },
     ],
   },
@@ -386,7 +408,6 @@ const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"
 
 // 데이터 글의 **핵심어** → 강조 표시
 const em = (s) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-const bullets = (items) => `<ul>${items.map((t) => `<li>${em(t)}</li>`).join('')}</ul>`;
 
 // 이미지가 없으면 넣어야 할 경로를 적은 빈칸으로 바꿔 보여줌
 function imgSlot(id, file, alt, cls = '') {
@@ -503,6 +524,17 @@ const vText = (x, y, lines, lh = 19) => lines.map((t, i) => `<text class="${i ? 
 const V_HEAD = '<defs><marker id="v-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>';
 // 가로로 긴 그림(wide)은 좁은 화면에서 줄이지 않고 옆으로 밀어 봄
 const vSvg = (w, ht, label, body) => `<svg class="vis${w >= 800 ? ' wide' : ''}" viewBox="0 0 ${w} ${ht}" role="img" aria-label="${label}">${V_HEAD}${body}</svg>`;
+
+// 컷 그림 조각: 상자, 아이콘 + 이름, 화살표, X 표시, 배경 위 글
+const vBox = (x, y, w, h, text, kind = '') => `<g class="v-node ${kind}"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8"/>${vText(x, y, text.split('\n'))}</g>`;
+const vMark = (ic, x, y, name, kind = '') => `<g class="v-mark ${kind}"><circle cx="${x}" cy="${y}" r="24"/><svg x="${x - 12}" y="${y - 12}" width="24" height="24" viewBox="0 0 24 24">${ARCH_ICONS[ic]}</svg><text class="v-name" x="${x}" y="${y + 44}">${name}</text></g>`;
+const vArrow = (d) => `<path class="v-line" d="${d}" marker-end="url(#v-head)"/>`;
+const vX = (x, y) => `<g class="v-x"><circle cx="${x}" cy="${y}" r="10"/><path d="M${x - 4} ${y - 4}l8 8m0-8-8 8"/></g>`;
+// 파편 여러 개 (cls: 'over' 넘친 것, 'fx' 연출만), 파편이 쌓이는 바닥
+const vShards = (x, y, cols, rows, cls = '', dx = 13, dy = 11) => `<path class="v-shard ${cls}" d="${Array.from({ length: cols * rows }, (_, i) =>
+  `M${x + (i % cols) * dx + (i * 7) % 5 - 2} ${y + Math.floor(i / cols) * dy + (i * 5) % 7 - 3}l${5 + i % 3}-4 5 ${3 + i % 2}-3 6-7-1z`).join('')}"/>`;
+const vFloor = (x, y, w) => `<path class="v-floor" d="M${x} ${y}v44h${w}v-44"/>`;
+const vNote = (x, y, text, cls = '') => `<text class="v-name v-note ${cls}" x="${x}" y="${y + 5}">${text}</text>`;
 
 // 순서도. nodes: id: [가운데 x, y, 너비, 높이, '제목\n설명', 'ok' 강조 | 'no' 흐림 | 'ask' 마름모]
 // edges: [시작, 끝, 설명, { a, b: 나가고 들어오는 면(l r t b), via: 돌아가는 선의 y, curve: 둥글게 }]
@@ -690,15 +722,9 @@ function buildDeck() {
       label: `${p.title} · 트러블슈팅 ${i + 1}`,
       body: `
         <h2 class="pg-trouble-title"><span class="accent">#${i + 1}</span> ${t.title}</h2>
-        <div class="pg-trouble">
-          ${imgSlot(p.id, t.img, `${t.title} 해결 전후`)}
-          <dl class="pg-steps">
-            <div class="st-problem"><dt>문제</dt><dd>${em(t.problem)}</dd></div>
-            <div class="st-cause"><dt>원인</dt><dd>${em(t.cause)}</dd></div>
-            <div class="st-plan"><dt>계획</dt><dd>${bullets(t.plan)}</dd></div>
-            <div class="st-solution"><dt>해결</dt><dd>${bullets(t.solution)}</dd></div>
-            <div class="st-result"><dt>결과</dt><dd>${em(t.result)}</dd></div>
-          </dl>
+        <div class="pg-cuts">${t.cuts.map(([kind, name, cap, art]) => `
+          <section class="st-${kind}"><p><b>${name}</b><span>${em(cap)}</span></p>${art()}</section>`).join('')}
+          <section class="st-result"><p><b>결과</b><span>${em(t.result)}</span></p></section>
         </div>`,
     }));
   }

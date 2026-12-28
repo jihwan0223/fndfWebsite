@@ -355,9 +355,8 @@ a { color: inherit; text-decoration: none; }
 .pg-step { margin-top: 1.2cqw; font-size: max(15px, 1.55cqw); font-weight: 700; }
 .pg-flow .dim { margin-top: 0.3cqw; font-size: max(13px, 1.25cqw); line-height: 1.5; }
 
-/* 세로 화면 게임: 흐름은 세로 칸, 트러블 그림은 높이 고정 */
+/* 세로 화면 게임: 흐름은 세로 칸 */
 .page.portrait .pg-flow .img-slot { aspect-ratio: 3 / 4; }
-.page.portrait .pg-trouble .img-slot { aspect-ratio: auto; height: 46cqw; }
 .page.portrait .img-slot:has(img) { background: none; }
 .page.portrait .img-slot img { background: none; }
 
@@ -367,10 +366,8 @@ a { color: inherit; text-decoration: none; }
 .pg-cap { margin-top: 0.6cqw; font-size: max(12px, 1.2cqw); font-weight: 600; }
 @media screen and (max-width: 760px) { .pg-gallery { grid-template-columns: repeat(2, 1fr); } }
 
-/* 트러블슈팅: 왼쪽 그림, 오른쪽 문제 → 원인 → 계획 → 해결 → 결과 */
+/* 트러블슈팅 제목 (내용은 .pg-cuts) */
 .pg-trouble-title { font-size: max(19px, 2.3cqw); font-weight: 700; margin-bottom: 2.2cqw; }
-.pg-trouble { flex: 1; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2.4cqw; align-items: center; }
-.pg-trouble .img-slot { aspect-ratio: 4 / 3; }
 .pg-work { list-style: none; flex: 1; display: grid; gap: max(10px, 1.2cqw); }
 .pg-work li { padding: 1.4cqw 1.6cqw; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .pg-work b { display: block; margin-bottom: 0.4cqw; font-size: max(16px, 2cqw); color: var(--accent); }
@@ -440,24 +437,35 @@ a { color: inherit; text-decoration: none; }
 .pg-work .icon { font-size: max(24px, 4cqw); }
 .project-info { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--fg-dim); }
 .project-info span { display: inline-flex; align-items: center; gap: 5px; }
-.pg-steps { display: flex; flex-direction: column; gap: 0.9cqw; }
-.pg-steps > div {
-  display: grid; grid-template-columns: 4.6em 1fr; gap: 1.2cqw; align-items: center;
-  padding: 1.1cqw 1.3cqw; background: #fff; border: 1px solid var(--line); border-radius: 10px;
-}
-.pg-steps dt {
-  padding: 0.4em 0; border-radius: 999px; text-align: center;
-  font-size: max(12px, 1.15cqw); font-weight: 700; color: #fff;
-}
-.pg-steps dd { font-size: max(14px, 1.3cqw); line-height: 1.55; }
-.st-problem dt { background: #2b2b30; }
-.st-cause dt { background: #7a7a83; }
-.st-plan dt { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.st-solution dt, .st-result dt { background: var(--accent); }
-.st-result { border-color: var(--accent) !important; background: rgba(11, 135, 75, 0.07) !important; }
-.st-result dd { font-weight: 700; color: var(--accent); }
-.pg-steps ul { padding-left: 1.1em; }
-.pg-steps li::marker { color: var(--accent); }
+/* 트러블슈팅 4컷: 위에 문제 · 원인 · 계획, 아래에 넓은 해결, 맨 아래 결과 */
+.pg-cuts { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2cqw; align-content: center; }
+.pg-cuts section { min-width: 0; padding: 1.2cqw 1.4cqw; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.pg-cuts .st-solution, .pg-cuts .st-result { grid-column: 1 / -1; }
+.pg-cuts p { display: flex; gap: 0.8cqw; align-items: center; font-size: max(13px, 1.25cqw); line-height: 1.5; }
+.pg-cuts .vis { margin-top: 1.1cqw; }
+.pg-cuts b { flex: none; padding: 0.15em 0.9em; border-radius: 999px; font-size: 0.9em; color: #fff; background: var(--accent); }
+.pg-cuts .st-problem b { background: #2b2b30; }
+.pg-cuts .st-cause b { background: #7a7a83; }
+.pg-cuts .st-plan b { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pg-cuts .st-result span { font-weight: 700; color: var(--accent); }
+.pg-cuts .v-label { stroke: #fff; }
+.pg-cuts .st-result { border-color: var(--accent); background: #e7f3ed; }
+.cut-row { display: grid; grid-template-columns: 1fr 25cqw; gap: 2cqw; align-items: center; }
+.v-room { fill: none; stroke: #8a8a92; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.v-floor { fill: none; stroke: #8a8a92; stroke-width: 2; stroke-linejoin: round; }
+.v-shard { fill: #7dbd9c; }
+.v-shard.over { fill: #2b2b30; }
+.v-shard.fx { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 2; }
+.v-mark > circle { fill: #fff; stroke: #8a8a92; stroke-width: 1.6; }
+.v-mark svg { fill: none; stroke: var(--fg-dim); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.v-mark.off > circle { fill: var(--bg-2); stroke-dasharray: 5 4; }
+.v-x circle { fill: #2b2b30; }
+.v-x path { stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.v-band.ok { fill: #e7f3ed; }
+.vis .v-lane { text-anchor: end; }
+.vis .v-left { text-anchor: start; }
+.vis .v-note { stroke: var(--bg-2); stroke-width: 6px; paint-order: stroke; }
+.vis .v-good { fill: var(--accent); stroke: #e7f3ed; }
 
 /* 데이터 글의 **핵심어**: 굵게 + 형광펜 밑줄 */
 .page strong, .project-headline strong { font-weight: 700; color: var(--fg); background: linear-gradient(transparent 60%, rgba(11, 135, 75, 0.18) 0); }
@@ -499,8 +507,13 @@ a { color: inherit; text-decoration: none; }
 /* 좁은 화면: 비율 고정 해제하고 세로로 쌓음 */
 @media screen and (max-width: 700px) {
   .page { aspect-ratio: auto; padding: 20px; }
-  .pg-cols, .pg-cover, .pg-flow, .pg-trouble, .arch-points { grid-template-columns: 1fr; gap: 20px; }
+  .pg-cols, .pg-cover, .pg-flow, .arch-points { grid-template-columns: 1fr; gap: 20px; }
   .pg-vis, .page .skills { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .pg-cuts { grid-template-columns: 1fr; gap: 12px; }
+  .pg-cuts section { padding: 14px; overflow-x: auto; }
+  .pg-cuts p { gap: 10px; }
+  .cut-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cut-row .vis { width: 560px; max-width: none; }
   .v-bars.vertical { height: 220px; }
   .v-bars i { height: 18px; }
   .arch-scroll, .pg-vis section { overflow-x: auto; }
