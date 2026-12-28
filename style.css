@@ -368,7 +368,7 @@ a { color: inherit; text-decoration: none; }
 .pg-cap { margin-top: 0.6cqw; font-size: max(12px, 1.2cqw); font-weight: 600; }
 @media (max-width: 760px) { .pg-gallery { grid-template-columns: repeat(2, 1fr); } }
 
-/* 트러블슈팅: 왼쪽 그림, 오른쪽 문제 · 원인 · 해결 · 결과 한 줄 표 */
+/* 트러블슈팅: 왼쪽 그림, 오른쪽 문제(원인) → 계획 → 해결(결과) */
 .pg-trouble-title { font-size: max(19px, 2.3cqw); font-weight: 700; margin-bottom: 2.2cqw; }
 .pg-trouble { flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 3cqw; align-items: center; }
 .pg-trouble .img-slot { aspect-ratio: 4 / 3; }
@@ -452,15 +452,16 @@ a { color: inherit; text-decoration: none; }
 }
 .pg-steps dd { font-size: max(14px, 1.4cqw); line-height: 1.55; }
 .st-problem dt { background: #2b2b30; }
-.st-cause dt { background: #7a7a83; }
-.st-solution dt { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.st-plan dt { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pg-steps dd p { margin-top: 0.5em; padding-top: 0.5em; border-top: 1px solid var(--line); }
+.st-problem p b { margin-right: 0.3em; color: var(--fg-dim); }
 .st-result { border-color: var(--accent) !important; background: rgba(11, 135, 75, 0.07) !important; }
 .st-result dt { background: var(--accent); }
-.st-result dd { font-weight: 700; color: var(--accent); }
+.st-result dd p { font-weight: 700; color: var(--accent); border-color: rgba(11, 135, 75, 0.2); }
+.st-result .icon { margin-right: 0.35em; vertical-align: -0.15em; }
 
 /* 데이터 글의 **핵심어**: 굵게 + 형광펜 밑줄 */
 .page strong, .project-headline strong { font-weight: 700; color: var(--fg); background: linear-gradient(transparent 60%, rgba(11, 135, 75, 0.18) 0); }
-.st-result strong { color: inherit; }
 
 /* 아키텍처: 위 그림 (SVG), 아래 설계 포인트 3개 */
 .pg-arch { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 1.4cqw; }
