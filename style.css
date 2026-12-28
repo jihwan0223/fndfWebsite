@@ -234,7 +234,7 @@ a { color: inherit; text-decoration: none; }
 .skill-card p { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
 .skill-card .icon { font-size: 26px; stroke: #000; }
 .tech-icon { flex: none; width: 26px; height: 26px; }
-.page .skills { flex: 1; align-content: center; grid-auto-rows: 22cqw; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; }
+.page .skills { flex: 1; align-content: center; grid-auto-rows: minmax(22cqw, auto); grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; }
 .page .skill-card { padding: 2cqw; }
 .page .skill-card h3 { font-size: max(12px, 1.4cqw); }
 .page .skill-card li { font-size: max(16px, 2.1cqw); }
@@ -295,7 +295,7 @@ a { color: inherit; text-decoration: none; }
   padding: 3.6cqw 4cqw;
   background: var(--bg);
   border: 1px solid var(--line);
-  overflow: hidden;
+  overflow: clip; /* hidden과 달리 좁은 창에서 글이 넘치면 쪽이 늘어남 (인쇄는 높이 고정) */
 }
 .pg-head {
   display: flex;
@@ -365,7 +365,7 @@ a { color: inherit; text-decoration: none; }
 .pg-gallery { list-style: none; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 1.6cqw; margin-bottom: 2.6cqw; }
 .pg-gallery:last-child { margin-bottom: 0; }
 .pg-cap { margin-top: 0.6cqw; font-size: max(12px, 1.2cqw); font-weight: 600; }
-@media (max-width: 760px) { .pg-gallery { grid-template-columns: repeat(2, 1fr); } }
+@media screen and (max-width: 760px) { .pg-gallery { grid-template-columns: repeat(2, 1fr); } }
 
 /* 트러블슈팅: 왼쪽 그림, 오른쪽 문제 → 원인 → 계획 → 해결 → 결과 */
 .pg-trouble-title { font-size: max(19px, 2.3cqw); font-weight: 700; margin-bottom: 2.2cqw; }
@@ -497,7 +497,7 @@ a { color: inherit; text-decoration: none; }
 .next-project:hover strong { color: var(--accent); }
 
 /* 좁은 화면: 비율 고정 해제하고 세로로 쌓음 */
-@media (max-width: 700px) {
+@media screen and (max-width: 700px) {
   .page { aspect-ratio: auto; padding: 20px; }
   .pg-cols, .pg-cover, .pg-flow, .pg-trouble, .arch-points { grid-template-columns: 1fr; gap: 20px; }
   .pg-vis, .page .skills { grid-template-columns: 1fr; grid-auto-rows: auto; }
