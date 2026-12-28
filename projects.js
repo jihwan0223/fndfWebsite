@@ -616,7 +616,7 @@ function buildDeck() {
         <div class="pg-cover">
           ${p.video ? `<div class="pg-video">
             <video src="${p.video}" poster="images/${p.id}/thumb.png" controls muted playsinline preload="metadata"></video>
-            <a href="${PROFILE.github}/fndfWebsite/blob/main/${p.video}" target="_blank" rel="noopener">${imgSlot(p.id, 'thumb.png', `${p.title} 시연 영상`)}<span>▶ 시연 영상 보기</span></a>
+            ${imgSlot(p.id, 'thumb.png', `${p.title} 대표 이미지`)}
           </div>` : imgSlot(p.id, 'thumb.png', `${p.title} 대표 이미지`)}
           <div>
             ${p.award ? `<p class="pg-badge">★ ${p.award}</p>` : ''}
