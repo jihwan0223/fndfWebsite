@@ -209,6 +209,8 @@ const PROJECTS = [
       { src: '02.svg', caption: '그림 동기화', desc: '출제자 획을 **4바이트 점 묶음**으로 모아 전송 — 늦게 온 사람에겐 **기록 재전송**' },
       { src: '03.png', caption: '서버 판정', desc: '정답 채팅은 **방장에게만** 전송 → 방장이 판정 · 점수 → **결과만 모두에게**' },
     ],
+    // build: [빌드 파일 주소, 용량]
+    build: ['https://drive.google.com/file/d/1ufxy_jkL0ZtT_UJ7GfH1khjmL9ESo_HJ/view?usp=sharing', '64MB'],
     // video: 시연 영상 (videos/ 안 파일). 사이트는 바로 재생, PDF는 깃허브 영상 링크
     video: '',
     work: {
@@ -379,6 +381,7 @@ const PROJECTS = [
     headline: '왁스로 뒤덮인 오브젝트를 **부수며 성장**하는 **도파민 클리커** 게임', // 프로젝트 한 줄 요약 (**굵게** 가능)
     tags: ['Unity', 'C#', 'Feel', 'Claude Code', 'Unity MCP'],
     github: 'https://github.com/jihwan0223/BreakTheWaxWorrld',
+    build: ['https://drive.google.com/file/d/1nnSjb5uF6eDE-QOBncFxNy70b3XE_IDe/view?usp=sharing', '65MB'],
     // 게임 정보: [아이콘, 이름, 값] — 앞의 3개는 메인 페이지 카드에도 보임
     info: [
       ['game', '장르', '액티브 클리커 (2D 픽셀)'],
@@ -822,6 +825,7 @@ function buildDeck() {
             <dl class="pg-info">${p.info.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
             <p class="pg-role"><b>맡은 일</b> ${em(p.role)}</p>
             ${p.aiNote ? `<p class="pg-role pg-ai-note">${techIcon('claude')}<b>AI 활용</b> ${em(p.aiNote)}</p>` : ''}
+            ${p.build ? `<p class="pg-link pg-build"><a href="${p.build[0]}" target="_blank" rel="noopener">게임 다운로드 (${p.build[1]})</a></p>` : ''}
             ${p.github ? `<p class="pg-link"><a href="${p.github}" target="_blank" rel="noopener">${p.github.replace('https://', '')}</a></p>` : ''}
           </div>
         </div>`,
